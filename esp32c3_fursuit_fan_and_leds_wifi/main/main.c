@@ -289,6 +289,10 @@ static void update_ledstrip_state() {
                 }
             }
         }
+
+        if (currentConfig.global_animation_enabled) {
+            animation_process();
+        }
     } else {
         ledstrip_setLight(0);
         ledstrip_clear(0, 0, 0);
