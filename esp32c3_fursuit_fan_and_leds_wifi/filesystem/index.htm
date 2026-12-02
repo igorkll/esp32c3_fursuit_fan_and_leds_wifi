@@ -797,7 +797,7 @@
         <div class="container">
             <div class="constsize-title">Scale</div>
             <div class="slider-wrap">
-                <input type="range" min="200" max="2000" value="0" class="slider" id="animscale_slider">
+                <input type="range" min="200" max="4000" value="0" class="slider" id="animscale_slider">
                 <div class="slider-text" id="animscale_text"></div>
             </div>
             <button id="animscale_reset" class="button restart-icon"></button>
@@ -806,7 +806,7 @@
         <div class="container">
             <div class="constsize-title">Light</div>
             <div class="slider-wrap">
-                <input type="range" min="1" max="1" value="0" class="slider" id="animlight_slider">
+                <input type="range" min="0" max="255" value="0" class="slider" id="animlight_slider">
                 <div class="slider-text" id="animlight_text"></div>
             </div>
             <button id="animlight_reset" class="button restart-icon"></button>
@@ -1582,7 +1582,7 @@
         bindSlider(animscale_slider, 'animscale_reset', 'animscale_text', 1000, sliderFormatString, "set_animation_scale", false);
 
         const animlight_slider = document.getElementById("animlight_slider");
-        bindSlider(animlight_slider, 'animlight_reset', 'animlight_text', 0, sliderFormatByte, "set_animation_light", false);
+        bindSlider(animlight_slider, 'animlight_reset', 'animlight_text', 255, sliderFormatByte, "set_animation_light", false);
 
         const anim_global_control = document.getElementById("anim-global-control");
         const all_animation_leds_en = document.getElementById("all-animation-leds-en");

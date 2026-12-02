@@ -559,25 +559,6 @@ static void* callback_get_animation_all(void* user_ctx, char* content, size_t le
     return ret;
 }
 
-static void callback_set_animation_speed(void* user_ctx, char* content, size_t len) {
-    int speed = atoi_with_limit(content, len);
-    ESP_LOGI(TAG, "set animation speed: %i", speed);
-    
-    currentConfig.animation_speed = speed;
-    update_ledstrip_state();
-    update_animation_state();
-}
-
-static void callback_set_animation_speed_and_save(void* user_ctx, char* content, size_t len) {
-    int speed = atoi_with_limit(content, len);
-    ESP_LOGI(TAG, "set animation speed and save: %i", speed);
-    
-    currentConfig.animation_speed = speed;
-    save_config();
-    update_ledstrip_state();
-    update_animation_state();
-}
-
 static void callback_set_animation_all_en(void* user_ctx, char* content, size_t len) {
     bool enable = content[0];
     ESP_LOGI(TAG, "set animation all en: %i", enable);
@@ -604,6 +585,27 @@ static void callback_set_animation_all_mode(void* user_ctx, char* content, size_
     update_animation_state();
 }
 
+
+
+static void callback_set_animation_speed(void* user_ctx, char* content, size_t len) {
+    int speed = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation speed: %i", speed);
+    
+    currentConfig.animation_speed = speed;
+    update_ledstrip_state();
+    update_animation_state();
+}
+
+static void callback_set_animation_speed_and_save(void* user_ctx, char* content, size_t len) {
+    int speed = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation speed and save: %i", speed);
+    
+    currentConfig.animation_speed = speed;
+    save_config();
+    update_ledstrip_state();
+    update_animation_state();
+}
+
 static void* callback_get_animation_speed(void* user_ctx, char* content, size_t len, size_t* retsize) {
     int speed = currentConfig.animation_speed;
     ESP_LOGI(TAG, "get animation speed: %i", speed);
@@ -611,6 +613,69 @@ static void* callback_get_animation_speed(void* user_ctx, char* content, size_t 
     char* ret = malloc(17);
     itoa(speed, ret, 10);
     *retsize = strlen(ret);
+    return ret;
+}
+
+
+
+
+static void callback_set_animation_scale(void* user_ctx, char* content, size_t len) {
+    int scale = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation scale: %i", scale);
+    
+    currentConfig.animation_scale = scale;
+    update_ledstrip_state();
+    update_animation_state();
+}
+
+static void callback_set_animation_scale_and_save(void* user_ctx, char* content, size_t len) {
+    int scale = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation scale and save: %i", scale);
+    
+    currentConfig.animation_scale = scale;
+    save_config();
+    update_ledstrip_state();
+    update_animation_state();
+}
+
+static void* callback_get_animation_scale(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    int scale = currentConfig.animation_scale;
+    ESP_LOGI(TAG, "get animation scale: %i", scale);
+
+    char* ret = malloc(17);
+    itoa(scale, ret, 10);
+    *retsize = strlen(ret);
+    return ret;
+}
+
+
+
+static void callback_set_animation_light(void* user_ctx, char* content, size_t len) {
+    uint8_t light = content[0];
+    ESP_LOGI(TAG, "set animation light: %i", (int)light);
+    
+    currentConfig.animation_light = light;
+    update_ledstrip_state();
+    update_animation_state();
+}
+
+static void callback_set_animation_light_and_save(void* user_ctx, char* content, size_t len) {
+    uint8_t light = content[0];
+    ESP_LOGI(TAG, "set animation light and save: %i", (int)light);
+    
+    currentConfig.animation_light = light;
+    save_config();
+    update_ledstrip_state();
+    update_animation_state();
+}
+
+static void* callback_get_animation_light(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    uint8_t light = currentConfig.animation_light;
+    ESP_LOGI(TAG, "get animation light: %i", (int)light);
+
+    char* ret = malloc(1);
+    ret[0] = light;
+    *retsize = 1;
     return ret;
 }
 
@@ -760,11 +825,20 @@ void app_main() {
     wifi_attachCallback_get("/apply_wifi_changes", callback_apply_wifi_changes, NULL);
     wifi_attachCallback_get("/get_ssid", callback_get_ssid, NULL);
 
+    wifi_attachCallback_post("/set_animation_all_en", callback_set_animation_all_en, NULL);
+    wifi_attachCallback_post("/set_animation_all_mode", callback_set_animation_all_mode, NULL);
+
     wifi_attachCallback_post("/set_animation_speed", callback_set_animation_speed, NULL);
     wifi_attachCallback_post("/set_animation_speed_and_save", callback_set_animation_speed_and_save, NULL);
     wifi_attachCallback_get("/get_animation_speed", callback_get_animation_speed, NULL);
-    wifi_attachCallback_post("/set_animation_all_en", callback_set_animation_all_en, NULL);
-    wifi_attachCallback_post("/set_animation_all_mode", callback_set_animation_all_mode, NULL);
+
+    wifi_attachCallback_post("/set_animation_scale", callback_set_animation_scale, NULL);
+    wifi_attachCallback_post("/set_animation_scale_and_save", callback_set_animation_scale_and_save, NULL);
+    wifi_attachCallback_get("/get_animation_scale", callback_get_animation_scale, NULL);
+
+    wifi_attachCallback_post("/set_animation_light", callback_set_animation_light, NULL);
+    wifi_attachCallback_post("/set_animation_light_and_save", callback_set_animation_light_and_save, NULL);
+    wifi_attachCallback_get_binary("/get_animation_light", callback_get_animation_light, NULL);
 
     while (true) {
         service_buttons_check();
