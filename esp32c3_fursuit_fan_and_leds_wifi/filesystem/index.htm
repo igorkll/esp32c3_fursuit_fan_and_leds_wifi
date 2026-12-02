@@ -1518,6 +1518,18 @@
         const anim_global_control = document.getElementById("anim-global-control");
         const all_animation_leds_en = document.getElementById("all-animation-leds-en");
 
+        const add_options = (selectedMode) => {
+            let currentOption = 0;
+            animation_list.forEach(name => {
+                const option = document.createElement("option");
+                option.value = currentOption;
+                option.textContent = name;
+                selectedMode.appendChild(option);
+
+                currentOption = currentOption + 1;
+            });
+        };
+
         const update_global_anim_control = () => {
             let global_enable = false;
             for (const [i, separate_element] of animation_elements.entries()) {
@@ -1536,9 +1548,12 @@
             selectedMode.classList.add("round-select");
             selectedMode.classList.add("round-select-big");
             selectedMode.addEventListener("change", (event) => {
-                
+                let mode = Number(selectedMode.value);
+                for (const [i, separate_element] of animation_elements.entries())
+                    separate_element[0].selectedMode.value = mode;
             });
             anim_global_control.prepend(selectedMode);
+            add_options(selectedMode);
         };
 
         const alloc_animation_element = (idx, enabled, mode) => {
@@ -1583,26 +1598,12 @@
                 enabled_checkbox.checked = true;
                 enabled = enabled_checkbox.checked;
                 mode = Number(selectedMode.value);
-                if (mode < 0) {
-                    mode = 0;
-                } else if (mode > animation_list.length) {
-                    mode = animation_list.length;
-                }
                 console.log(mode);
                 selectedMode.value = mode;
                 update_global_anim_control();
                 send_data();
             });
-
-            let currentOption = 0;
-            animation_list.forEach(name => {
-                const option = document.createElement("option");
-                option.value = currentOption;
-                option.textContent = name;
-                selectedMode.appendChild(option);
-
-                currentOption = currentOption + 1;
-            });
+            add_options(selectedMode);
 
             separate_element.selectedMode = selectedMode;
             separate_element.enabled_checkbox = enabled_checkbox;
