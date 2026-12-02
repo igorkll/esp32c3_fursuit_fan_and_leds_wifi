@@ -413,6 +413,46 @@ static void* callback_get_separate_enabled(void* user_ctx, char* content, size_t
     return ret;
 }
 
+static void animation_callback(TimerHandle_t timer) {
+    animation_tick();
+}
+
+static TimerHandle_t animationTimer;
+static bool animationTimerExists = false;
+static TickType_t animationTimerPeriod = false;
+
+static void update_animation_state() {
+    if (currentConfig.global_animation_enabled) {
+        if (animationTimerExists) {
+            TickType_t newPeriod = pdMS_TO_TICKS(currentConfig.animation_timer_period);
+            if (newPeriod != animationTimerPeriod) {
+                animationTimerPeriod = newPeriod;
+                xTimerChangePeriod(animationTimer, animationTimerPeriod, FREERTOS_BLOCKTIME);
+            }
+        } else {
+            animationTimerPeriod = pdMS_TO_TICKS(currentConfig.animation_timer_period);
+
+            animationTimer = xTimerCreate(
+                NULL,
+                animationTimerPeriod,
+                pdTRUE,
+                NULL,
+                animation_callback
+            );
+
+            if (animationTimer != NULL) {
+                xTimerStart(animationTimer, 0);
+            }
+
+            animationTimerExists = true;
+        }
+    } else if (animationTimerExists) {
+        xTimerDelete(animationTimer, FREERTOS_BLOCKTIME);
+
+        animationTimerExists = false;
+    }
+}
+
 static void callback_set_animation_enabled(void* user_ctx, char* content, size_t len) {
     currentConfig.global_animation_enabled = content[0];
     ESP_LOGI(TAG, "set animation enabled: %i", currentConfig.global_animation_enabled);

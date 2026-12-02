@@ -23,6 +23,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/semphr.h>
+#include <freertos/timers.h>
 
 typedef enum {
     Fan_state_off,
@@ -52,6 +53,8 @@ typedef struct {
     char wifi_passwd[WIFI_MAX_PASSWD_LEN];
 
     bool global_animation_enabled;
+
+    uint16_t animation_timer_period;
 } config_t;
 
 extern config_t currentConfig;

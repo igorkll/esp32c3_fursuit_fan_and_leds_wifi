@@ -1,5 +1,7 @@
 #include "animations.h"
 
+uint64_t animation_tick = 0;
+
 static void animation_0(size_t index) {
 
 }
@@ -20,4 +22,8 @@ void animation_process() {
             animation_led(i);
         }
     }
+}
+
+void animation_tick() {
+    animation_tick++;
 }
