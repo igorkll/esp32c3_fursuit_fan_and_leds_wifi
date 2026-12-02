@@ -1418,6 +1418,13 @@
 
         let separate_elements = [];
 
+        const en_separate_global_switch = () => {
+            if (!enable_separate.checked) {
+                enable_separate.checked = true;
+                send("set_separate_enabled", new Uint8Array([1]));
+            }
+        };
+
         const alloc_separate_element = (idx, enabled, r, g, b) => {
             const send_data = () => {
                 send("set_separate_color", new Uint8Array([idx, enabled ? 1 : 0, r, g, b]));
@@ -1444,6 +1451,7 @@
             enabled_checkbox.checked = enabled;
             enabled_checkbox.addEventListener("change", e => {
                 enabled = enabled_checkbox.checked;
+                if (enabled) en_separate_global_switch();
                 send_data();
             });
             separate_element.appendChild(enabled_checkbox);
@@ -1453,10 +1461,7 @@
             colorpicker.type = 'color';
             colorpicker.value = rgbToHex(r, g, b);
             colorpicker.addEventListener("change", (event) => {
-                if (!enable_separate.checked) {
-                    enable_separate.checked = true;
-                    send("set_separate_enabled", new Uint8Array([1]));
-                }
+                en_separate_global_switch();
 
                 enabled_checkbox.checked = true;
                 let rgb = hexToRgb(event.target.value)
@@ -1510,6 +1515,13 @@
             "EE",
             "GG"
         ];
+
+        const en_animation_global_switch = () => {
+            if (!enable_animation.checked) {
+                enable_animation.checked = true;
+                send("set_animation_enabled", new Uint8Array([1]));
+            }
+        };
 
         const speed_slider = document.getElementById("speed_slider");
         speed_slider.max = 1000;
@@ -1587,6 +1599,7 @@
             enabled_checkbox.checked = enabled;
             enabled_checkbox.addEventListener("change", e => {
                 enabled = enabled_checkbox.checked;
+                if (enabled) en_animation_global_switch();
                 update_global_anim_control();
                 send_data();
             });
@@ -1595,10 +1608,7 @@
             const selectedMode = document.createElement("select");
             selectedMode.classList.add("round-select");
             selectedMode.addEventListener("change", (event) => {
-                if (!enable_animation.checked) {
-                    enable_animation.checked = true;
-                    send("set_animation_enabled", new Uint8Array([1]));
-                }
+                en_animation_global_switch();
 
                 enabled_checkbox.checked = true;
                 enabled = enabled_checkbox.checked;
