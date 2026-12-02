@@ -1491,6 +1491,13 @@
 
                 enabled_checkbox.checked = true;
                 enabled = enabled_checkbox.checked;
+                mode = Math.floor(Number(selectedMode.value));
+                if (mode < 0) {
+                    mode = 0;
+                } else if (mode > animations_count) {
+                    mode = animations_count;
+                }
+                selectedMode.value = mode;
                 send_data();
             });
             separate_element.appendChild(selectedMode);
