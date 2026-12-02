@@ -453,6 +453,11 @@
             font-size: 15px;
         }
 
+        .round-select-big {
+            flex: 1;
+            height: 50px;
+        }
+
         .switch {
             appearance: none;
 
@@ -788,7 +793,7 @@
             <button id="speed_reset" class="button restart-icon"></button>
         </div>
 
-        <div class="container redcontainer">
+        <div class="container redcontainer" id="anim-global-control">
             <input type="checkbox" id="all-animation-leds-en" class="enable-switch switch-red">
         </div>
 
@@ -1507,6 +1512,19 @@
         speed_slider.max = 1000;
         bindSlider(speed_slider, 'speed_reset', 'speed_text', 500, sliderFormatString, "set_animation_speed", false);
 
+        const all_animation_leds_en = document.getElementById("all-animation-leds-en");
+
+        const update_global_anim_control = () => {
+            let global_enable = false;
+            for (const [i, separate_element] of animation_elements.entries()) {
+                if (separate_element[0].enabled_checkbox.checked) {
+                    global_enable = true;
+                    break;
+                }
+            }
+            all_animation_leds_en.checked = global_enable;
+        };
+
         const alloc_animation_element = (idx, enabled, mode) => {
             const send_data = () => {
                 send("set_animation_mode", new Uint8Array([idx, enabled ? 1 : 0, mode]));
@@ -1533,6 +1551,7 @@
             enabled_checkbox.checked = enabled;
             enabled_checkbox.addEventListener("change", e => {
                 enabled = enabled_checkbox.checked;
+                update_global_anim_control();
                 send_data();
             });
             separate_element.appendChild(enabled_checkbox);
@@ -1556,6 +1575,7 @@
                 }
                 console.log(mode);
                 selectedMode.value = mode;
+                update_global_anim_control();
                 send_data();
             });
 
@@ -1569,6 +1589,8 @@
                 currentOption = currentOption + 1;
             });
 
+            separate_element.selectedMode = selectedMode;
+            separate_element.enabled_checkbox = enabled_checkbox;
             separate_element.appendChild(selectedMode);
 
             animation_scroll_container.appendChild(separate_element);
@@ -1579,6 +1601,7 @@
 
                 enabled_checkbox.checked = enabled;
                 selectedMode.value = mode;
+                update_global_anim_control();
             }]);
         }
 
