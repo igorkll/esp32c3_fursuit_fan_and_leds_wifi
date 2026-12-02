@@ -423,29 +423,26 @@ static void animation_callback(TimerHandle_t timer) {
 }
 
 static TimerHandle_t animationTimer;
-static bool animationTimerExists = false;
 
 static void update_animation_state() {
+    if (!animationTimer) {
+        animationTimer = xTimerCreate(
+            NULL,
+            pdMS_TO_TICKS(ANIMATION_TIMER_PERIOD),
+            pdTRUE,
+            NULL,
+            animation_callback
+        );
+    }
+
     if (currentConfig.global_animation_enabled) {
-        if (!animationTimerExists) {
-            animationTimer = xTimerCreate(
-                NULL,
-                pdMS_TO_TICKS(ANIMATION_TIMER_PERIOD),
-                pdTRUE,
-                NULL,
-                animation_callback
-            );
-
-            if (animationTimer != NULL) {
-                xTimerStart(animationTimer, 0);
-            }
-
-            animationTimerExists = true;
+        if (xTimerIsTimerActive(animationTimer) == pdFALSE) {
+            xTimerStart(animationTimer, FREERTOS_BLOCKTIME);
         }
-    } else if (animationTimerExists) {
-        xTimerDelete(animationTimer, FREERTOS_BLOCKTIME);
-
-        animationTimerExists = false;
+    } else {
+        if (xTimerIsTimerActive(animationTimer) == pdTRUE) {
+            xTimerStop(animationTimer, FREERTOS_BLOCKTIME);
+        }
     }
 }
 
