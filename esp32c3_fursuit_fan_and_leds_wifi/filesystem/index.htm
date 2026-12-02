@@ -793,6 +793,24 @@
             </div>
             <button id="speed_reset" class="button restart-icon"></button>
         </div>
+
+        <div class="container">
+            <div class="constsize-title">Scale</div>
+            <div class="slider-wrap">
+                <input type="range" min="200" max="2000" value="0" class="slider" id="animscale_slider">
+                <div class="slider-text" id="animscale_text"></div>
+            </div>
+            <button id="animscale_reset" class="button restart-icon"></button>
+        </div>
+
+        <div class="container">
+            <div class="constsize-title">Light</div>
+            <div class="slider-wrap">
+                <input type="range" min="1" max="1" value="0" class="slider" id="animlight_slider">
+                <div class="slider-text" id="animlight_text"></div>
+            </div>
+            <button id="animlight_reset" class="button restart-icon"></button>
+        </div>
     </div>
 
     <div class="controller controller-closed controller-overlay" id="anim-setup">
@@ -1560,6 +1578,12 @@
         speed_slider.max = 1000;
         bindSlider(speed_slider, 'speed_reset', 'speed_text', 500, sliderFormatString, "set_animation_speed", false);
 
+        const animscale_slider = document.getElementById("animscale_slider");
+        bindSlider(animscale_slider, 'animscale_reset', 'animscale_text', 1000, sliderFormatString, "set_animation_scale", false);
+
+        const animlight_slider = document.getElementById("animlight_slider");
+        bindSlider(animlight_slider, 'animlight_reset', 'animlight_text', 0, sliderFormatByte, "set_animation_light", false);
+
         const anim_global_control = document.getElementById("anim-global-control");
         const all_animation_leds_en = document.getElementById("all-animation-leds-en");
 
@@ -1742,7 +1766,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            let fetchCounter = 12;
+            let fetchCounter = 14;
             const fetchEnd = () => {
                 fetchCounter = fetchCounter - 1;
                 if (fetchCounter <= 0) {
@@ -1817,6 +1841,17 @@
 
             fetchCallback("get_animation_speed", data => {
                 speed_slider._setValue(parseInt(data));
+                fetchEnd();
+            });
+
+            fetchCallback("get_animation_scale", data => {
+                animscale_slider._setValue(parseInt(data));
+                fetchEnd();
+            });
+
+            fetchCallbackBinary("get_animation_light", data => {
+                const bytes = new Uint8Array(data);
+                animlight_slider._setValue(bytes[0]);
                 fetchEnd();
             });
         });
