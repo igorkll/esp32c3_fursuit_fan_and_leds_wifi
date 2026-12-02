@@ -559,16 +559,20 @@ static void* callback_get_animation_all(void* user_ctx, char* content, size_t le
 }
 
 static void callback_set_animation_speed(void* user_ctx, char* content, size_t len) {
-    currentConfig.animation_timer_period = atoi_with_limit(content, len);
-    ESP_LOGI(TAG, "set animation period: %i", currentConfig.animation_timer_period);
+    int speed = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation speed: %i", speed);
+    
+    currentConfig.animation_timer_period = 1001 - speed;
     save_config();
     update_animation_state();
 }
 
 static void* callback_get_animation_speed(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    ESP_LOGI(TAG, "get animation period: %i", currentConfig.animation_timer_period);
+    int speed = 1001 - currentConfig.animation_timer_period;
+    ESP_LOGI(TAG, "get animation speed: %i", speed);
+
     char* ret = malloc(17);
-    itoa(currentConfig.animation_timer_period, ret, 10);
+    itoa(speed, ret, 10);
     *retsize = strlen(ret);
     return ret;
 }
