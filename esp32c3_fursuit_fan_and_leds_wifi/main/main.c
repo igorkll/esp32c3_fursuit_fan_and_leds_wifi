@@ -573,6 +573,7 @@ static void callback_set_animation_speed_and_save(void* user_ctx, char* content,
 
 static void callback_set_animation_all_en(void* user_ctx, char* content, size_t len) {
     bool enable = content[0];
+    ESP_LOGI(TAG, "set animation all en: %i", enable);
 
     for (size_t i = 0; i < currentConfig.led_count; i++) {
         currentConfig.animation_enabled[i] = enable;
@@ -584,6 +585,7 @@ static void callback_set_animation_all_en(void* user_ctx, char* content, size_t 
 
 static void callback_set_animation_all_mode(void* user_ctx, char* content, size_t len) {
     uint8_t mode = content[0];
+    ESP_LOGI(TAG, "set animation all mode: %i", mode);
 
     for (size_t i = 0; i < currentConfig.led_count; i++) {
         currentConfig.animation_mode[i] = mode;
