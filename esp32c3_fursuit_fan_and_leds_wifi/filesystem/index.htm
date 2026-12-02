@@ -691,6 +691,27 @@
 
     <div class="title bigfont">Fursuit controller</div>
 
+    <div class="controller controller-closed controller-overlay" id="anim-setup">
+        <div class="container maincontainer">
+            <div class="hcontainer">
+                <button class="back-to back-to-main"></button>
+                <div class="constsize-title">Animation colors</div>
+            </div>
+
+            <div class="filler">
+                <div class="filler-line maincontainer-filler-line"></div>
+            </div>
+
+            <div class="enable-switch-container">
+                <input type="checkbox" id="enable-anim" class="enable-switch">
+            </div>
+        </div>
+
+        <div class="big-button" id="reset_anim_settings">
+            Reset settings
+        </div>
+    </div>
+
     <div class="controller controller-closed controller-overlay" id="led-setup">
         <div class="container maincontainer">
             <div class="hcontainer">
@@ -825,7 +846,7 @@
 
             <div class="vcontainer">
                 <div class="title smallfont">Anim</div>
-                <button class="button-flat" id="separate-button">Set</button>
+                <button class="button-flat" id="animation-button">Set</button>
             </div>
         </div>
 
@@ -876,9 +897,12 @@
     <script>
         const max_leds_count = 32;
 
-        function bindLongPress(element, callback, delay=600, captureButton=0) {
+        const distance = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+
+        function bindLongPress(element, callback, delay=600, captureButton=0, cancelMoveDist=10) {
             let timerId = null;
             let lastActualEvent = null;
+            let fisrtEvent = null;
 
             const start = () => {
                 if (timerId != null) return;
@@ -895,6 +919,7 @@
                 
                 timerId = null;
                 lastActualEvent = null;
+                fisrtEvent = null;
             };
 
             const controller = new AbortController()
@@ -903,12 +928,16 @@
             element.addEventListener("pointerdown", (e) => {
                 if (e.button != captureButton || lastActualEvent) return;
                 lastActualEvent = e;
+                fisrtEvent = e;
                 start();
             }, listenerOptions);
 
             element.addEventListener("pointermove", (e) => {
-                if (!lastActualEvent || e.pointerId != lastActualEvent.pointerId) return;
+                if (!lastActualEvent || !fisrtEvent || e.pointerId != lastActualEvent.pointerId) return;
                 lastActualEvent = e;
+
+                let dist = distance(fisrtEvent.clientX, fisrtEvent.clientY, lastActualEvent.clientX, lastActualEvent.clientY);
+                if (dist > cancelMoveDist) cancel();
             }, listenerOptions);
 
             element.addEventListener("pointerup", cancel, listenerOptions);
@@ -1021,9 +1050,10 @@
                 if (postSaveCallback) postSaveCallback(slider.value);
             });
 
-            slider._setValue = (value) => {
+            slider._setValue = (value, runCallback=false) => {
                 slider.value = value;
                 textObj.textContent = slider.value;
+                if (runCallback && postSaveCallback) postSaveCallback(slider.value);
             };
 
             bindLongPress_sliderEdit(slider);
@@ -1152,6 +1182,7 @@
         const change_wifi_open = document.getElementById("change-wifi-open");
 
         document.getElementById("separate-button").addEventListener("click", () => selectController("led-setup"));
+        document.getElementById("animation-button").addEventListener("click", () => selectController("anim-setup"));
         document.getElementById("device-settings").addEventListener("click", () => selectController("device-setup"));
         
         change_wifi_open.addEventListener("click", () => {
