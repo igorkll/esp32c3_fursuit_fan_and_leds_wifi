@@ -961,7 +961,7 @@
                 const result = prompt(`Enter slider value (${slider.min} - ${slider.max}):`, slider.value);
                 if (result != null) {
                     if (slider._setValue) {
-                        slider._setValue(result);
+                        slider._setValue(result, true);
                     } else {
                         slider.value = result;
                     }
@@ -1032,6 +1032,11 @@
                 }, throttleDelay);
             }
 
+            const sendAndRunCallback = () => {
+                send(endpointWithSave, encodeCallback(slider.value));
+                if (postSaveCallback) postSaveCallback(slider.value);
+            };
+
             slider.addEventListener('pointerup', function() {
                 if (timerId) clearTimeout(timerId);
                 timerId = null;
@@ -1046,14 +1051,13 @@
 
                 slider.value = defaultValue;
                 textObj.textContent = defaultValue;
-                send(endpointWithSave, encodeCallback(slider.value));
-                if (postSaveCallback) postSaveCallback(slider.value);
+                sendAndRunCallback();
             });
 
             slider._setValue = (value, runCallback=false) => {
                 slider.value = value;
                 textObj.textContent = slider.value;
-                if (runCallback && postSaveCallback) postSaveCallback(slider.value);
+                if (runCallback) sendAndRunCallback();
             };
 
             bindLongPress_sliderEdit(slider);
