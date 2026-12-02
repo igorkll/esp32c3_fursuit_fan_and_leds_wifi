@@ -2,14 +2,14 @@
 #include "ledstrip.h"
 #include <stdatomic.h>
 
-static _Atomic uint64_t animation_tick = 0;
+static _Atomic uint64_t tick = 0;
 
 void animation_tick() {
-    atomic_fetch_add_explicit(&animation_tick, 1, memory_order_relaxed);
+    atomic_fetch_add_explicit(&tick, 1, memory_order_relaxed);
 }
 
 static uint64_t get_animation_tick() {
-    return atomic_load_explicit(&animation_tick, memory_order_relaxed);
+    return atomic_load_explicit(&tick, memory_order_relaxed);
 }
 
 static void animation_0(size_t index) {
