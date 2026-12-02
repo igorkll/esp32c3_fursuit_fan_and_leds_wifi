@@ -5,7 +5,7 @@
 static _Atomic uint64_t tick = 0;
 
 void animation_tick() {
-    atomic_fetch_add_explicit(&tick, 3, memory_order_relaxed);
+    atomic_fetch_add_explicit(&tick, currentConfig.animation_speed, memory_order_relaxed);
 }
 
 static uint64_t get_animation_tick() {
@@ -13,8 +13,9 @@ static uint64_t get_animation_tick() {
 }
 
 static void animation_0(size_t index) {
-    int val = (index + get_animation_tick()) % 256;
-    ledstrip_setHSV(index, val % 256, 255, 255);
+    int scaledIndex = index * ((float)currentConfig.animation_scale / 1000.0) * 10;
+    int val = (scaledIndex + (get_animation_tick() / 200)) % 256;
+    ledstrip_setHSV(index, val % 256, 255, currentConfig.animation_light);
 }
 
 static void animation_led(size_t index) {

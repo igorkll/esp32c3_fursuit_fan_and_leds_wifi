@@ -23,6 +23,8 @@ static const config_t defaultConfig = {
     .dis_fan_time = 30,
 
     .animation_speed = 500,
+    .animation_light = 255,
+    .animation_scale = 1000,
 
     .primary_color = {0, 60, 0}
 };
