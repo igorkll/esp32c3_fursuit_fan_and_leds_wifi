@@ -351,7 +351,7 @@ static void* callback_get_primary_color(void* user_ctx, char* content, size_t le
 
 // ---------------------------------- separate colors
 
-static void reset_colors_from(size_t fromIdx) {
+static void reset_separate_colors_from(size_t fromIdx) {
     for (size_t i = fromIdx; i < MAX_LED_COUNT; i++) {
         currentConfig.other_colors_overwrite[i] = false;
         
@@ -360,14 +360,12 @@ static void reset_colors_from(size_t fromIdx) {
         currentConfig.other_colors[ii+1] = 0;
         currentConfig.other_colors[ii+2] = 0;
     }
+}
 
+static void reset_animation_mode_from(size_t fromIdx) {
     for (size_t i = fromIdx; i < MAX_LED_COUNT; i++) {
-        currentConfig.other_colors_overwrite[i] = false;
-        
-        size_t ii = i * 3;
-        currentConfig.other_colors[ii] = 0;
-        currentConfig.other_colors[ii+1] = 0;
-        currentConfig.other_colors[ii+2] = 0;
+        currentConfig.animation_enabled[i] = false;
+        currentConfig.animation_mode[i] = 0;
     }
 }
 
@@ -379,7 +377,8 @@ static void callback_set_led_count_and_save(void* user_ctx, char* content, size_
     ESP_LOGI(TAG, "set led count: %i, %i", currentConfig.led_count, MAX_LED_COUNT);
     
     if (currentConfig.led_count > MAX_LED_COUNT) currentConfig.led_count = MAX_LED_COUNT;
-    reset_colors_from(currentConfig.led_count);
+    reset_separate_colors_from(currentConfig.led_count);
+    reset_animation_mode_from(currentConfig.led_count);
     
     save_config();
     update_ledstrip_state();
@@ -426,7 +425,7 @@ static void* callback_get_animation_enabled(void* user_ctx, char* content, size_
 
 static void callback_reset_separate_all(void* user_ctx, char* content, size_t len) {
     ESP_LOGI(TAG, "reset separate all");
-    reset_colors_from(0);
+    reset_separate_colors_from(0);
     save_config();
     update_ledstrip_state();
 }
@@ -475,45 +474,36 @@ static void* callback_get_separate_all(void* user_ctx, char* content, size_t len
 
 static void callback_reset_animation_all(void* user_ctx, char* content, size_t len) {
     ESP_LOGI(TAG, "reset animation all");
-    reset_colors_from(0);
+    reset_animation_mode_from(0);
     save_config();
     update_ledstrip_state();
 }
 
-static void callback_set_separate_color(void* user_ctx, char* content, size_t len) {
+static void callback_set_animation_color(void* user_ctx, char* content, size_t len) {
     size_t idx = content[0];
     bool en = content[1];
-    uint8_t colR = content[2];
-    uint8_t colG = content[3];
-    uint8_t colB = content[4];
-    ESP_LOGI(TAG, "set separate color (%i, %i): %i %i %i", idx, en, colR, colG, colB);
+    uint8_t mode = content[2];
+    ESP_LOGI(TAG, "set animation mode (%i, %i): %i", idx, en, mode);
 
-    size_t idx3 = idx * 3;
-
-    currentConfig.other_colors_overwrite[idx] = en;
-    currentConfig.other_colors[idx3 + 0] = colR;
-    currentConfig.other_colors[idx3 + 1] = colG;
-    currentConfig.other_colors[idx3 + 2] = colB;
+    currentConfig.animation_enabled[idx] = en;
+    currentConfig.animation_mode[idx] = mode;
 
     save_config();
     update_ledstrip_state();
 }
 
-static void* callback_get_separate_all(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    ESP_LOGI(TAG, "get separate all");
-    size_t allocSize = 1 + currentConfig.led_count + (currentConfig.led_count * 3);
+static void* callback_get_animation_all(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get animation all");
+    size_t allocSize = 1 + currentConfig.led_count + currentConfig.led_count;
     char* ret = malloc(allocSize);
     ret[0] = currentConfig.led_count;
     
     for (size_t i = 0; i < currentConfig.led_count; i++) {
-        ret[1 + i] = currentConfig.other_colors_overwrite[i];
+        ret[1 + i] = currentConfig.animation_enabled[i];
     }
 
     for (size_t i = 0; i < currentConfig.led_count; i++) {
-        size_t i2 = 1 + currentConfig.led_count + (i * 3);
-        for (size_t i3 = 0; i3 < 3; i3++) {
-            ret[i2 + i3] = currentConfig.other_colors[(i * 3) + i3];
-        }
+        ret[1 + currentConfig.led_count + i] = currentConfig.animation_mode[i];
     }
 
     *retsize = allocSize;

@@ -40,6 +40,9 @@ typedef struct {
     uint8_t other_colors[MAX_LED_COUNT * 3];
     bool other_colors_overwrite[MAX_LED_COUNT];
 
+    uint8_t animation_mode[MAX_LED_COUNT];
+    bool animation_enabled[MAX_LED_COUNT];
+
     bool separate_colors_enabled;
 
     uint16_t en_fan_time;
