@@ -1540,6 +1540,11 @@
             }
             all_animation_leds_en.checked = global_enable;
 
+            all_animation_leds_en.addEventListener("change", (event) => {
+                for (const [i, separate_element] of animation_elements.entries())
+                    separate_element[0].enabled_checkbox.checked = all_animation_leds_en.checked;
+            });
+
             anim_global_control.querySelectorAll("select").forEach(el => {
                 el.remove();
             });
