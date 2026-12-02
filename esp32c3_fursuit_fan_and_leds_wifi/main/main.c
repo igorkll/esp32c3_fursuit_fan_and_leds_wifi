@@ -145,10 +145,16 @@ static void deadlock() {
     }
 }
 
+static time_t time_ms() {
+    return esp_timer_get_time() / 1000;
+}
+
 static int32_t old_en_fan_time = -1;
 static int32_t old_dis_fan_time = -1;
 
 static TaskHandle_t fan_task_handle = NULL;
+
+// ---------------------------------- fan control
 
 static void fan_task(void *pvParameters) {
     while (true) {
@@ -214,6 +220,53 @@ static void update_fan_state() {
     }
 }
 
+static void callback_set_fan(void* user_ctx, char* content, size_t len) {
+    currentConfig.fan_state = content[0];
+    save_config();
+    update_fan_state();
+}
+
+
+static void* callback_get_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    *retsize = 1;
+    uint8_t* ret = malloc(1);
+    ret[0] = currentConfig.fan_state;
+    return ret;
+}
+
+
+static void callback_set_en_fan_and_save(void* user_ctx, char* content, size_t len) {
+    currentConfig.en_fan_time = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set en fan: %i", currentConfig.en_fan_time);
+    save_config();
+    update_fan_state();
+}
+
+static void callback_set_dis_fan_and_save(void* user_ctx, char* content, size_t len) {
+    currentConfig.dis_fan_time = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set dis fan: %i", currentConfig.dis_fan_time);
+    save_config();
+    update_fan_state();
+}
+
+static void* callback_get_en_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get en fan: %i", currentConfig.en_fan_time);
+    char* ret = malloc(17);
+    itoa(currentConfig.en_fan_time, ret, 10);
+    *retsize = strlen(ret);
+    return ret;
+}
+
+static void* callback_get_dis_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get dis fan: %i", currentConfig.dis_fan_time);
+    char* ret = malloc(17);
+    itoa(currentConfig.dis_fan_time, ret, 10);
+    *retsize = strlen(ret);
+    return ret;
+}
+
+// ---------------------------------- led strip
+
 static int16_t old_led_count = -1;
 
 static void update_ledstrip_state() {
@@ -241,20 +294,6 @@ static void update_ledstrip_state() {
     }
 
     ledstrip_flush();
-}
-
-static void callback_set_fan(void* user_ctx, char* content, size_t len) {
-    currentConfig.fan_state = content[0];
-    save_config();
-    update_fan_state();
-}
-
-
-static void* callback_get_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    *retsize = 1;
-    uint8_t* ret = malloc(1);
-    ret[0] = currentConfig.fan_state;
-    return ret;
 }
 
 static void callback_set_enabled(void* user_ctx, char* content, size_t len) {
@@ -310,7 +349,18 @@ static void* callback_get_primary_color(void* user_ctx, char* content, size_t le
     return ret;
 }
 
-static void reset_separate_colors_from(size_t fromIdx) {
+// ---------------------------------- separate colors
+
+static void reset_colors_from(size_t fromIdx) {
+    for (size_t i = fromIdx; i < MAX_LED_COUNT; i++) {
+        currentConfig.other_colors_overwrite[i] = false;
+        
+        size_t ii = i * 3;
+        currentConfig.other_colors[ii] = 0;
+        currentConfig.other_colors[ii+1] = 0;
+        currentConfig.other_colors[ii+2] = 0;
+    }
+
     for (size_t i = fromIdx; i < MAX_LED_COUNT; i++) {
         currentConfig.other_colors_overwrite[i] = false;
         
@@ -329,7 +379,7 @@ static void callback_set_led_count_and_save(void* user_ctx, char* content, size_
     ESP_LOGI(TAG, "set led count: %i, %i", currentConfig.led_count, MAX_LED_COUNT);
     
     if (currentConfig.led_count > MAX_LED_COUNT) currentConfig.led_count = MAX_LED_COUNT;
-    reset_separate_colors_from(currentConfig.led_count);
+    reset_colors_from(currentConfig.led_count);
     
     save_config();
     update_ledstrip_state();
@@ -374,39 +424,9 @@ static void* callback_get_animation_enabled(void* user_ctx, char* content, size_
     return ret;
 }
 
-static void callback_set_en_fan_and_save(void* user_ctx, char* content, size_t len) {
-    currentConfig.en_fan_time = atoi_with_limit(content, len);
-    ESP_LOGI(TAG, "set en fan: %i", currentConfig.en_fan_time);
-    save_config();
-    update_fan_state();
-}
-
-static void callback_set_dis_fan_and_save(void* user_ctx, char* content, size_t len) {
-    currentConfig.dis_fan_time = atoi_with_limit(content, len);
-    ESP_LOGI(TAG, "set dis fan: %i", currentConfig.dis_fan_time);
-    save_config();
-    update_fan_state();
-}
-
-static void* callback_get_en_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    ESP_LOGI(TAG, "get en fan: %i", currentConfig.en_fan_time);
-    char* ret = malloc(17);
-    itoa(currentConfig.en_fan_time, ret, 10);
-    *retsize = strlen(ret);
-    return ret;
-}
-
-static void* callback_get_dis_fan(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    ESP_LOGI(TAG, "get dis fan: %i", currentConfig.dis_fan_time);
-    char* ret = malloc(17);
-    itoa(currentConfig.dis_fan_time, ret, 10);
-    *retsize = strlen(ret);
-    return ret;
-}
-
 static void callback_reset_separate_all(void* user_ctx, char* content, size_t len) {
     ESP_LOGI(TAG, "reset separate all");
-    reset_separate_colors_from(0);
+    reset_colors_from(0);
     save_config();
     update_ledstrip_state();
 }
@@ -451,6 +471,57 @@ static void* callback_get_separate_all(void* user_ctx, char* content, size_t len
     return ret;
 }
 
+// ---------------------------------- animation control
+
+static void callback_reset_animation_all(void* user_ctx, char* content, size_t len) {
+    ESP_LOGI(TAG, "reset animation all");
+    reset_colors_from(0);
+    save_config();
+    update_ledstrip_state();
+}
+
+static void callback_set_separate_color(void* user_ctx, char* content, size_t len) {
+    size_t idx = content[0];
+    bool en = content[1];
+    uint8_t colR = content[2];
+    uint8_t colG = content[3];
+    uint8_t colB = content[4];
+    ESP_LOGI(TAG, "set separate color (%i, %i): %i %i %i", idx, en, colR, colG, colB);
+
+    size_t idx3 = idx * 3;
+
+    currentConfig.other_colors_overwrite[idx] = en;
+    currentConfig.other_colors[idx3 + 0] = colR;
+    currentConfig.other_colors[idx3 + 1] = colG;
+    currentConfig.other_colors[idx3 + 2] = colB;
+
+    save_config();
+    update_ledstrip_state();
+}
+
+static void* callback_get_separate_all(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get separate all");
+    size_t allocSize = 1 + currentConfig.led_count + (currentConfig.led_count * 3);
+    char* ret = malloc(allocSize);
+    ret[0] = currentConfig.led_count;
+    
+    for (size_t i = 0; i < currentConfig.led_count; i++) {
+        ret[1 + i] = currentConfig.other_colors_overwrite[i];
+    }
+
+    for (size_t i = 0; i < currentConfig.led_count; i++) {
+        size_t i2 = 1 + currentConfig.led_count + (i * 3);
+        for (size_t i3 = 0; i3 < 3; i3++) {
+            ret[i2 + i3] = currentConfig.other_colors[(i * 3) + i3];
+        }
+    }
+
+    *retsize = allocSize;
+    return ret;
+}
+
+// ---------------------------------- wifi control
+
 static bool apply_wifi_changes = false;
 static time_t apply_wifi_changes_time = 0;
 static char* change_ssid = NULL;
@@ -487,10 +558,6 @@ static void callback_change_password(void* user_ctx, char* content, size_t len) 
     }
 
     ESP_LOGI(TAG, "change password: %i, %s", len, change_passwd ? change_passwd : "(null)");
-}
-
-static time_t time_ms() {
-    return esp_timer_get_time() / 1000;
 }
 
 static void* callback_apply_wifi_changes(void* user_ctx, char* content, size_t len, size_t* retsize) {
@@ -530,6 +597,8 @@ static void* callback_get_ssid(void* user_ctx, char* content, size_t len, size_t
     *retsize = _retsize;
     return ret;
 }
+
+// ---------------------------------- main
 
 void app_main() {
     boot_button_init();
@@ -575,6 +644,10 @@ void app_main() {
     wifi_attachCallback_post("/set_separate_color", callback_set_separate_color, NULL);
     wifi_attachCallback_post("/reset_separate_all", callback_reset_separate_all, NULL);
     wifi_attachCallback_get_binary("/get_separate_all", callback_get_separate_all, NULL);
+
+    wifi_attachCallback_post("/set_animation_mode", callback_set_animation_mode, NULL);
+    wifi_attachCallback_post("/reset_animation_all", callback_reset_animation_all, NULL);
+    wifi_attachCallback_get_binary("/get_animation_all", callback_get_animation_all, NULL);
 
     wifi_attachCallback_post("/set_en_fan_and_save", callback_set_en_fan_and_save, NULL);
     wifi_attachCallback_post("/set_dis_fan_and_save", callback_set_dis_fan_and_save, NULL);

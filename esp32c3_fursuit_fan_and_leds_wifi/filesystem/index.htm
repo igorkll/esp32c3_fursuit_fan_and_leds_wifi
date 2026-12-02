@@ -1401,6 +1401,89 @@
             }
         };
 
+        document.getElementById("reset_separate_colors").addEventListener("click", () => {
+            separate_elements.forEach(arr => {
+                arr[1]();
+            })
+            send("reset_separate_all");
+        });
+
+        // --------------------- animation menu
+
+        const animation_scroll_container = document.getElementById("animation_scroll_container");
+
+        let animation_elements = [];
+
+        const alloc_animation_element = (idx, enabled, mode) => {
+            const send_data = () => {
+                send("set_animation_mode", new Uint8Array([idx, enabled ? 1 : 0, mode]));
+            };
+            
+            const separate_element = document.createElement("div");
+            separate_element.classList.add("container-in-scroll");
+
+            const text_title = document.createElement("div");
+            text_title.textContent = idx + 1;
+            separate_element.appendChild(text_title);
+
+            const sep = document.createElement("div");
+            sep.classList.add("filler");
+            separate_element.appendChild(sep);
+
+            const sep_line = document.createElement("div");
+            sep_line.classList.add("filler-line");
+            sep.appendChild(sep_line);
+
+            const enabled_checkbox = document.createElement("input");
+            enabled_checkbox.classList.add("mini-switch");
+            enabled_checkbox.type = 'checkbox';
+            enabled_checkbox.checked = enabled;
+            enabled_checkbox.addEventListener("change", e => {
+                enabled = enabled_checkbox.checked;
+                send_data();
+            });
+            separate_element.appendChild(enabled_checkbox);
+
+            const colorpicker = document.createElement("input");
+            colorpicker.classList.add("colorpicker");
+            colorpicker.type = 'color';
+            colorpicker.value = rgbToHex(r, g, b);
+            colorpicker.addEventListener("change", (event) => {
+                if (!enable_separate.checked) {
+                    enable_separate.checked = true;
+                    send("set_separate_enabled", new Uint8Array([1]));
+                }
+
+                enabled_checkbox.checked = true;
+                let rgb = hexToRgb(event.target.value)
+                r = rgb.r;
+                g = rgb.g;
+                b = rgb.b;
+                enabled = enabled_checkbox.checked;
+                send_data();
+            });
+            separate_element.appendChild(colorpicker);
+
+            animation_scroll_container.appendChild(separate_element);
+
+            animation_elements.push([separate_element, () => {
+                enabled = false;
+                r = 0;
+
+                enabled_checkbox.checked = enabled;
+                colorpicker.value = rgbToHex(r, g, b);
+            }]);
+        }
+
+        document.getElementById("reset_anim_settings").addEventListener("click", () => {
+            animation_elements.forEach(arr => {
+                arr[1]();
+            })
+            send("reset_animation_all");
+        });
+
+        // ---------------------
+
         realloc_elements_count = (ledsCount) => {
             if (ledsCount > separate_elements.length) {
                 let new_count = ledsCount - separate_elements.length;
@@ -1416,14 +1499,22 @@
                     separate_scroll_container.lastElementChild.remove();
                 }
             }
-        };
 
-        document.getElementById("reset_separate_colors").addEventListener("click", () => {
-            separate_elements.forEach(arr => {
-                arr[1]();
-            })
-            send("reset_separate_all");
-        });
+            if (ledsCount > animation_elements.length) {
+                let new_count = ledsCount - animation_elements.length;
+                
+                for (let i = 0; i < new_count; i++) {
+                    alloc_animation_element(animation_elements.length, false, 0);
+                }
+            } else if (ledsCount < animation_elements.length) {
+                let del_count = animation_elements.length - ledsCount;
+
+                animation_elements.splice(-del_count);
+                for (let i = 0; i < del_count; i++) {
+                    animation_scroll_container.lastElementChild.remove();
+                }
+            }
+        };
 
         // --------------------- fetch data
 
