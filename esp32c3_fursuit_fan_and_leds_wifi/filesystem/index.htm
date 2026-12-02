@@ -1445,20 +1445,16 @@
             separate_element.appendChild(enabled_checkbox);
 
             const selectedMode = document.createElement("input");
-            selectedMode.classList.add("colorpicker");
-            selectedMode.type = 'color';
-            selectedMode.value = rgbToHex(r, g, b);
+            selectedMode.classList.add("numinput");
+            selectedMode.type = 'number';
+            selectedMode.value = mode;
             selectedMode.addEventListener("change", (event) => {
-                if (!enable_separate.checked) {
-                    enable_separate.checked = true;
-                    send("set_separate_enabled", new Uint8Array([1]));
+                if (!enable_animation.checked) {
+                    enable_animation.checked = true;
+                    send("set_animation_enabled", new Uint8Array([1]));
                 }
 
                 enabled_checkbox.checked = true;
-                let rgb = hexToRgb(event.target.value)
-                r = rgb.r;
-                g = rgb.g;
-                b = rgb.b;
                 enabled = enabled_checkbox.checked;
                 send_data();
             });
