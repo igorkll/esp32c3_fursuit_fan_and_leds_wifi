@@ -1560,6 +1560,8 @@
             if (all_animation_leds_en.checked) en_animation_global_switch();
             for (const [i, separate_element] of animation_elements.entries())
                 separate_element[0].enabled_checkbox.checked = all_animation_leds_en.checked;
+
+            send("set_animation_all_en", new Uint8Array([all_animation_leds_en.checked]));
         });
 
         const update_global_anim_control = () => {
@@ -1590,6 +1592,8 @@
             selectedMode.addEventListener("change", (event) => {
                 for (const [i, separate_element] of animation_elements.entries())
                     separate_element[0].selectedMode.selectedIndex = selectedMode.selectedIndex;
+                
+                send("set_animation_all_mode", new Uint8Array([selectedMode.selectedIndex]));
             });
             anim_global_control.prepend(selectedMode);
             add_options(selectedMode);

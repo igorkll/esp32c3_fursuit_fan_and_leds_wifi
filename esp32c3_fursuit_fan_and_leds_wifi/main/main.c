@@ -571,6 +571,28 @@ static void callback_set_animation_speed_and_save(void* user_ctx, char* content,
     update_animation_state();
 }
 
+static void callback_set_animation_all_en(void* user_ctx, char* content, size_t len) {
+    bool enable = content[0];
+
+    for (size_t i = 0; i < currentConfig.led_count; i++) {
+        currentConfig.animation_enabled[i] = enable;
+    }
+
+    save_config();
+    update_animation_state();
+}
+
+static void callback_set_animation_all_mode(void* user_ctx, char* content, size_t len) {
+    uint8_t mode = content[0];
+
+    for (size_t i = 0; i < currentConfig.led_count; i++) {
+        currentConfig.animation_mode[i] = mode;
+    }
+
+    save_config();
+    update_animation_state();
+}
+
 static void* callback_get_animation_speed(void* user_ctx, char* content, size_t len, size_t* retsize) {
     int speed = currentConfig.animation_speed;
     ESP_LOGI(TAG, "get animation speed: %i", speed);
@@ -724,6 +746,8 @@ void app_main() {
     wifi_attachCallback_post("/set_animation_speed", callback_set_animation_speed, NULL);
     wifi_attachCallback_post("/set_animation_speed_and_save", callback_set_animation_speed_and_save, NULL);
     wifi_attachCallback_get("/get_animation_speed", callback_get_animation_speed, NULL);
+    wifi_attachCallback_post("/set_animation_all_en", callback_set_animation_all_en, NULL);
+    wifi_attachCallback_post("/set_animation_all_mode", callback_set_animation_all_mode, NULL);
 
     while (true) {
         service_buttons_check();
