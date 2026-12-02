@@ -274,7 +274,11 @@ static void* callback_get_dis_fan(void* user_ctx, char* content, size_t len, siz
 
 static int16_t old_led_count = -1;
 
+static SemaphoreHandle_t update_ledstrip_mutex = NULL;
+
 static void update_ledstrip_state() {
+    xSemaphoreTake(update_ledstrip_mutex, portMAX_DELAY);
+
     if (currentConfig.led_count != old_led_count) {
         ledstrip_setLedsCount(currentConfig.led_count);
         if (old_led_count < 0) ledstrip_init();
@@ -303,6 +307,8 @@ static void update_ledstrip_state() {
     }
 
     ledstrip_flush();
+
+    xSemaphoreGive(update_ledstrip_mutex);
 }
 
 static void callback_set_enabled(void* user_ctx, char* content, size_t len) {
@@ -689,6 +695,12 @@ static void* callback_get_ssid(void* user_ctx, char* content, size_t len, size_t
 void app_main() {
     boot_button_init();
     service_buttons_check();
+
+    update_ledstrip_mutex = xSemaphoreCreateMutex();
+    if (update_ledstrip_mutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create ledstrip mutex");
+        deadlock();
+    }
 
     if (!filesystem_init()) {
         ESP_LOGE(TAG, "failed to init filesystem");

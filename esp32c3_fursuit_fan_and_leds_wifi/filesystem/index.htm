@@ -777,6 +777,24 @@
 
     <div class="title bigfont">Fursuit controller</div>
 
+    <div class="controller controller-closed controller-overlay" id="additional-anim-setup">
+        <div class="container maincontainer">
+            <div class="hcontainer">
+                <button class="back-to back-to-main"></button>
+                <div class="dynsize-title">Animation</div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="constsize-title">Speed</div>
+            <div class="slider-wrap">
+                <input type="range" min="1" max="1" value="0" class="slider" id="speed_slider">
+                <div class="slider-text" id="speed_text"></div>
+            </div>
+            <button id="speed_reset" class="button restart-icon"></button>
+        </div>
+    </div>
+
     <div class="controller controller-closed controller-overlay" id="anim-setup">
         <div class="container maincontainer">
             <div class="hcontainer">
@@ -791,24 +809,21 @@
             <input type="checkbox" id="enable-animation" class="enable-switch">
         </div>
 
-        <div class="scroll-container" id="animation_scroll_container">
-        </div>
-
-        <div class="container">
-            <div class="constsize-title">Speed</div>
-            <div class="slider-wrap">
-                <input type="range" min="1" max="1" value="0" class="slider" id="speed_slider">
-                <div class="slider-text" id="speed_text"></div>
-            </div>
-            <button id="speed_reset" class="button restart-icon"></button>
-        </div>
-
         <div class="container redcontainer" id="anim-global-control">
             <input type="checkbox" id="all-animation-leds-en" class="enable-switch switch-red">
         </div>
 
-        <div class="big-button" id="reset_anim_settings">
-            Reset
+        <div class="scroll-container" id="animation_scroll_container">
+        </div>
+
+        <div class="hcontainer">
+            <div class="big-button" id="reset_anim_settings" style="flex: 1;">
+                Reset
+            </div>
+
+            <div class="big-button" id="additional_anim_settings" style="flex: 1;">
+                Settings
+            </div>
         </div>
     </div>
 
@@ -1677,6 +1692,8 @@
             enable_animation.checked = false;
             send("reset_animation_all");
         });
+
+        document.getElementById("additional_anim_settings").addEventListener("click", () => selectController("additional-anim-setup"));
 
         // ---------------------
 
