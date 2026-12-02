@@ -763,6 +763,15 @@
         <div class="scroll-container" id="animation_scroll_container">
         </div>
 
+        <div class="container">
+            <div class="constsize-title">Speed</div>
+            <div class="slider-wrap">
+                <input type="range" min="1" max="1" value="0" class="slider" id="speed_slider">
+                <div class="slider-text" id="speed_text"></div>
+            </div>
+            <button id="speed_reset" class="button restart-icon"></button>
+        </div>
+
         <div class="big-button" id="reset_anim_settings">
             Reset
         </div>
@@ -956,6 +965,10 @@
 
     <script>
         const max_leds_count = 32;
+
+        function map(value, inMin, inMax, outMin, outMax) {
+            return outMin + (value - inMin) * (outMax - outMin) / (inMax - inMin);
+        }
 
         const distance = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
 
@@ -1480,6 +1493,10 @@
             "GG"
         ];
 
+        const speed_slider = document.getElementById("speed_slider");
+        speed_slider.max = 1000;
+        bindSlider(speed_slider, 'speed_reset', 'speed_text', 500, sliderFormatString, "set_animation_speed", false);
+
         const alloc_animation_element = (idx, enabled, mode) => {
             const send_data = () => {
                 send("set_animation_mode", new Uint8Array([idx, enabled ? 1 : 0, mode]));
@@ -1612,7 +1629,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            let fetchCounter = 10;
+            let fetchCounter = 11;
             const fetchEnd = () => {
                 fetchCounter = fetchCounter - 1;
                 if (fetchCounter <= 0) {
@@ -1679,9 +1696,8 @@
                 fetchEnd();
             });
 
-            fetchCallbackBinary("get_animation_all", data => {
-                const bytes = new Uint8Array(data);
-                alloc_animation_elements(bytes);
+            fetchCallbackBinary("get_animation_speed", data => {
+                speed_slider.value = parseInt(data);
                 fetchEnd();
             });
         });

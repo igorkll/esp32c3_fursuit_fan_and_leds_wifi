@@ -419,7 +419,7 @@ static void animation_callback(TimerHandle_t timer) {
 
 static TimerHandle_t animationTimer;
 static bool animationTimerExists = false;
-static TickType_t animationTimerPeriod = false;
+static TickType_t animationTimerPeriod;
 
 static void update_animation_state() {
     if (currentConfig.global_animation_enabled) {
@@ -458,6 +458,7 @@ static void callback_set_animation_enabled(void* user_ctx, char* content, size_t
     ESP_LOGI(TAG, "set animation enabled: %i", currentConfig.global_animation_enabled);
     save_config();
     update_ledstrip_state();
+    update_animation_state();
 }
 
 static void* callback_get_animation_enabled(void* user_ctx, char* content, size_t len, size_t* retsize) {
@@ -557,6 +558,21 @@ static void* callback_get_animation_all(void* user_ctx, char* content, size_t le
     return ret;
 }
 
+static void callback_set_animation_speed(void* user_ctx, char* content, size_t len) {
+    currentConfig.animation_timer_period = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation period: %i", currentConfig.animation_timer_period);
+    save_config();
+    update_animation_state();
+}
+
+static void* callback_get_animation_speed(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get animation period: %i", currentConfig.animation_timer_period);
+    char* ret = malloc(17);
+    itoa(currentConfig.animation_timer_period, ret, 10);
+    *retsize = strlen(ret);
+    return ret;
+}
+
 // ---------------------------------- wifi control
 
 static bool apply_wifi_changes = false;
@@ -650,6 +666,7 @@ void app_main() {
     load_config();
 
     update_ledstrip_state();
+    update_animation_state();
 
     fan_init();
     update_fan_state();
@@ -695,6 +712,9 @@ void app_main() {
     wifi_attachCallback_post("/change_password", callback_change_password, NULL);
     wifi_attachCallback_get("/apply_wifi_changes", callback_apply_wifi_changes, NULL);
     wifi_attachCallback_get("/get_ssid", callback_get_ssid, NULL);
+
+    wifi_attachCallback_post("/set_animation_speed", callback_set_animation_speed, NULL);
+    wifi_attachCallback_get("/get_animation_speed", callback_get_animation_speed, NULL);
 
     while (true) {
         service_buttons_check();
