@@ -426,6 +426,7 @@ static void* callback_get_animation_enabled(void* user_ctx, char* content, size_
 
 static void callback_reset_separate_all(void* user_ctx, char* content, size_t len) {
     ESP_LOGI(TAG, "reset separate all");
+    currentConfig.separate_colors_enabled = false;
     reset_separate_colors_from(0);
     save_config();
     update_ledstrip_state();
@@ -475,6 +476,7 @@ static void* callback_get_separate_all(void* user_ctx, char* content, size_t len
 
 static void callback_reset_animation_all(void* user_ctx, char* content, size_t len) {
     ESP_LOGI(TAG, "reset animation all");
+    currentConfig.global_animation_enabled = false;
     reset_animation_mode_from(0);
     save_config();
     update_ledstrip_state();

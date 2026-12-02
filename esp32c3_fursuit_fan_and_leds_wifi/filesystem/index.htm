@@ -1461,7 +1461,8 @@
         document.getElementById("reset_separate_colors").addEventListener("click", () => {
             separate_elements.forEach(arr => {
                 arr[1]();
-            })
+            });
+            enable_separate.checked = false;
             send("reset_separate_all");
         });
 
@@ -1564,7 +1565,8 @@
         document.getElementById("reset_anim_settings").addEventListener("click", () => {
             animation_elements.forEach(arr => {
                 arr[1]();
-            })
+            });
+            enable_animation.checked = false;
             send("reset_animation_all");
         });
 
