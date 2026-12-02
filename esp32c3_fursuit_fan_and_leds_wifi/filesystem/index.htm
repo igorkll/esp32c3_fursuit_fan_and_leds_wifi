@@ -1501,12 +1501,13 @@
 
                 enabled_checkbox.checked = true;
                 enabled = enabled_checkbox.checked;
-                mode = Math.floor(Number(selectedMode.value));
+                mode = Number(selectedMode.value);
                 if (mode < 0) {
                     mode = 0;
                 } else if (mode > animation_list.length) {
                     mode = animation_list.length;
                 }
+                console.log(mode);
                 selectedMode.value = mode;
                 send_data();
             });
@@ -1516,6 +1517,8 @@
                 const option = document.createElement("option");
                 option.value = currentOption;
                 option.textContent = name;
+                selectedMode.appendChild(option);
+
                 currentOption = currentOption + 1;
             });
 
