@@ -780,7 +780,7 @@
     <div class="controller controller-closed controller-overlay" id="additional-anim-setup">
         <div class="container maincontainer">
             <div class="hcontainer">
-                <button class="back-to back-to-main"></button>
+                <button class="back-to back-to-anim-setup"></button>
                 <div class="dynsize-title">Animation</div>
             </div>
         </div>
@@ -1694,6 +1694,9 @@
         });
 
         document.getElementById("additional_anim_settings").addEventListener("click", () => selectController("additional-anim-setup"));
+        document.querySelector(".back-to-anim-setup").addEventListener("click", () => {
+            selectController("anim-setup");
+        });
 
         // ---------------------
 
