@@ -1444,11 +1444,11 @@
             });
             separate_element.appendChild(enabled_checkbox);
 
-            const colorpicker = document.createElement("input");
-            colorpicker.classList.add("colorpicker");
-            colorpicker.type = 'color';
-            colorpicker.value = rgbToHex(r, g, b);
-            colorpicker.addEventListener("change", (event) => {
+            const selectedMode = document.createElement("input");
+            selectedMode.classList.add("colorpicker");
+            selectedMode.type = 'color';
+            selectedMode.value = rgbToHex(r, g, b);
+            selectedMode.addEventListener("change", (event) => {
                 if (!enable_separate.checked) {
                     enable_separate.checked = true;
                     send("set_separate_enabled", new Uint8Array([1]));
@@ -1462,18 +1462,26 @@
                 enabled = enabled_checkbox.checked;
                 send_data();
             });
-            separate_element.appendChild(colorpicker);
+            separate_element.appendChild(selectedMode);
 
             animation_scroll_container.appendChild(separate_element);
 
             animation_elements.push([separate_element, () => {
                 enabled = false;
-                r = 0;
+                mode = 0;
 
                 enabled_checkbox.checked = enabled;
-                colorpicker.value = rgbToHex(r, g, b);
+                selectedMode.value = mode;
             }]);
         }
+
+        const alloc_animation_elements = (bytes) => {
+            let count = bytes[0];
+            for (let i = 0; i < count; i++) {
+                let startColorIdx = 1 + count + i;
+                alloc_animation_element(i, bytes[1 + i] > 0, bytes[startColorIdx]);
+            }
+        };
 
         document.getElementById("reset_anim_settings").addEventListener("click", () => {
             animation_elements.forEach(arr => {
@@ -1588,6 +1596,12 @@
             fetchCallbackBinary("get_separate_all", data => {
                 const bytes = new Uint8Array(data);
                 alloc_separate_elements(bytes);
+                fetchEnd();
+            });
+
+            fetchCallbackBinary("get_animation_all", data => {
+                const bytes = new Uint8Array(data);
+                alloc_animation_elements(bytes);
                 fetchEnd();
             });
         });

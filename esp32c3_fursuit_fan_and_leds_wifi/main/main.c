@@ -3,6 +3,7 @@
 #include "fan.h"
 #include "wifi.h"
 #include "filesystem.h"
+#include "animations.h"
 
 static const char* TAG = "esp32c3_fursuit_fan_and_leds_wifi";
 
@@ -494,16 +495,17 @@ static void callback_set_animation_color(void* user_ctx, char* content, size_t l
 
 static void* callback_get_animation_all(void* user_ctx, char* content, size_t len, size_t* retsize) {
     ESP_LOGI(TAG, "get animation all");
-    size_t allocSize = 1 + currentConfig.led_count + currentConfig.led_count;
+    size_t allocSize = 2 + currentConfig.led_count + currentConfig.led_count;
     char* ret = malloc(allocSize);
     ret[0] = currentConfig.led_count;
+    ret[1] = ANIMATIONS_COUNT;
     
     for (size_t i = 0; i < currentConfig.led_count; i++) {
-        ret[1 + i] = currentConfig.animation_enabled[i];
+        ret[2 + i] = currentConfig.animation_enabled[i];
     }
 
     for (size_t i = 0; i < currentConfig.led_count; i++) {
-        ret[1 + currentConfig.led_count + i] = currentConfig.animation_mode[i];
+        ret[2 + currentConfig.led_count + i] = currentConfig.animation_mode[i];
     }
 
     *retsize = allocSize;
