@@ -703,8 +703,11 @@
             </div>
 
             <div class="enable-switch-container">
-                <input type="checkbox" id="enable-anim" class="enable-switch">
+                <input type="checkbox" id="enable-animation" class="enable-switch">
             </div>
+        </div>
+
+        <div class="scroll-container" id="animation_scroll_container">
         </div>
 
         <div class="big-button" id="reset_anim_settings">
@@ -958,7 +961,13 @@
 
         function bindLongPress_sliderEdit(slider) {
             bindLongPress(slider, () => {
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
                 const result = prompt(`Enter slider value (${slider.min} - ${slider.max}):`, slider.value);
+                setTimeout(() => {
+                    if (document.activeElement instanceof HTMLElement)
+                        document.activeElement.blur();
+                }, 50);
+
                 if (result != null) {
                     if (slider._setValue) {
                         slider._setValue(result, true);
@@ -1137,6 +1146,14 @@
 
         enable_separate.addEventListener("change", e => {
             send("set_separate_enabled", new Uint8Array([enable_separate.checked ? 1 : 0]));
+        });
+
+        // --------------------- enable animation
+
+        const enable_animation = document.getElementById("enable-animation");
+
+        enable_animation.addEventListener("change", e => {
+            send("set_animation_enabled", new Uint8Array([enable_animation.checked ? 1 : 0]));
         });
 
         // --------------------- primary color
@@ -1416,7 +1433,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            let fetchCounter = 9;
+            let fetchCounter = 10;
             const fetchEnd = () => {
                 fetchCounter = fetchCounter - 1;
                 if (fetchCounter <= 0) {
@@ -1433,6 +1450,12 @@
             fetchCallbackBinary("get_separate_enabled", data => {
                 const bytes = new Uint8Array(data);
                 enable_separate.checked = bytes[0];
+                fetchEnd();
+            });
+
+            fetchCallbackBinary("get_animation_enabled", data => {
+                const bytes = new Uint8Array(data);
+                enable_animation.checked = bytes[0];
                 fetchEnd();
             });
 

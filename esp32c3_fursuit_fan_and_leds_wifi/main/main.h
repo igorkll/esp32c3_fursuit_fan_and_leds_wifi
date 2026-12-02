@@ -47,6 +47,8 @@ typedef struct {
 
     char wifi_ssid[WIFI_MAX_SSID_LEN];
     char wifi_passwd[WIFI_MAX_PASSWD_LEN];
+
+    bool animation_enabled;
 } config_t;
 
 extern config_t currentConfig;

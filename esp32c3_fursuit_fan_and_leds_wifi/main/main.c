@@ -359,6 +359,21 @@ static void* callback_get_separate_enabled(void* user_ctx, char* content, size_t
     return ret;
 }
 
+static void callback_set_animation_enabled(void* user_ctx, char* content, size_t len) {
+    currentConfig.animation_enabled = content[0];
+    ESP_LOGI(TAG, "set animation enabled: %i", currentConfig.animation_enabled);
+    save_config();
+    update_ledstrip_state();
+}
+
+static void* callback_get_animation_enabled(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    ESP_LOGI(TAG, "get animation enabled: %i", currentConfig.animation_enabled);
+    *retsize = 1;
+    uint8_t* ret = malloc(1);
+    ret[0] = currentConfig.animation_enabled;
+    return ret;
+}
+
 static void callback_set_en_fan_and_save(void* user_ctx, char* content, size_t len) {
     currentConfig.en_fan_time = atoi_with_limit(content, len);
     ESP_LOGI(TAG, "set en fan: %i", currentConfig.en_fan_time);
@@ -553,6 +568,9 @@ void app_main() {
 
     wifi_attachCallback_post("/set_separate_enabled", callback_set_separate_enabled, NULL);
     wifi_attachCallback_get_binary("/get_separate_enabled", callback_get_separate_enabled, NULL);
+
+    wifi_attachCallback_post("/set_animation_enabled", callback_set_animation_enabled, NULL);
+    wifi_attachCallback_get_binary("/get_animation_enabled", callback_get_animation_enabled, NULL);
     
     wifi_attachCallback_post("/set_separate_color", callback_set_separate_color, NULL);
     wifi_attachCallback_post("/reset_separate_all", callback_reset_separate_all, NULL);
