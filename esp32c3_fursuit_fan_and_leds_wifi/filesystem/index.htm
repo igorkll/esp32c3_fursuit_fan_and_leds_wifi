@@ -1549,14 +1549,10 @@
         const all_animation_leds_en = document.getElementById("all-animation-leds-en");
 
         const add_options = (selectedMode) => {
-            let currentOption = 0;
             animation_list.forEach(name => {
                 const option = document.createElement("option");
-                option.value = currentOption;
                 option.textContent = name;
                 selectedMode.appendChild(option);
-
-                currentOption = currentOption + 1;
             });
         };
 
@@ -1582,17 +1578,18 @@
             const allEnabledModes = [];
 
             for (const [i, separate_element] of animation_elements.entries()) {
-                allEnabledModes.push(separate_element[0].selectedMode.value);
+                allEnabledModes.push(separate_element[0].selectedMode.selectedIndex);
             }
+
+            console.log(allEnabledModes, mostFrequent(allEnabledModes));
 
             const selectedMode = document.createElement("select");
             selectedMode.classList.add("round-select");
             selectedMode.classList.add("round-select-big");
-            selectedMode.value = mostFrequent(allEnabledModes);
+            selectedMode.selectedIndex = mostFrequent(allEnabledModes);
             selectedMode.addEventListener("change", (event) => {
-                let mode = Number(selectedMode.value);
                 for (const [i, separate_element] of animation_elements.entries())
-                    separate_element[0].selectedMode.value = mode;
+                    separate_element[0].selectedMode.selectedIndex = selectedMode.selectedIndex;
             });
             anim_global_control.prepend(selectedMode);
             add_options(selectedMode);
@@ -1637,13 +1634,12 @@
 
                 enabled_checkbox.checked = true;
                 enabled = enabled_checkbox.checked;
-                mode = Number(selectedMode.value);
-                console.log(mode);
-                selectedMode.value = mode;
+                mode = selectedMode.selectedIndex;
                 update_global_anim_control();
                 send_data();
             });
             add_options(selectedMode);
+            selectedMode.selectedIndex = mode;
 
             separate_element.selectedMode = selectedMode;
             separate_element.enabled_checkbox = enabled_checkbox;
@@ -1656,7 +1652,7 @@
                 mode = 0;
 
                 enabled_checkbox.checked = enabled;
-                selectedMode.value = mode;
+                selectedMode.selectedIndex = mode;
                 update_global_anim_control();
             }]);
         }
