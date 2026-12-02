@@ -434,6 +434,25 @@
             font-size: 15px;
         }
 
+        .round-select {
+            all: unset;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+
+            cursor: pointer;
+            width: 120px;
+            height: 25px;
+
+            text-align: center;
+
+            outline: 2px solid #ffffff;
+            border-radius: 8px;
+            background-color: #444444;
+
+            font-size: 15px;
+        }
+
         .switch {
             appearance: none;
 
@@ -1491,7 +1510,7 @@
             separate_element.appendChild(enabled_checkbox);
 
             const selectedMode = document.createElement("select");
-            selectedMode.classList.add("numinput");
+            selectedMode.classList.add("round-select");
             selectedMode.type = 'number';
             selectedMode.addEventListener("change", (event) => {
                 if (!enable_animation.checked) {
