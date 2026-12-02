@@ -559,6 +559,7 @@ static void callback_set_animation_speed(void* user_ctx, char* content, size_t l
     ESP_LOGI(TAG, "set animation speed: %i", speed);
     
     currentConfig.animation_speed = speed;
+    update_ledstrip_state();
     update_animation_state();
 }
 
@@ -568,6 +569,7 @@ static void callback_set_animation_speed_and_save(void* user_ctx, char* content,
     
     currentConfig.animation_speed = speed;
     save_config();
+    update_ledstrip_state();
     update_animation_state();
 }
 
@@ -580,6 +582,7 @@ static void callback_set_animation_all_en(void* user_ctx, char* content, size_t 
     }
 
     save_config();
+    update_ledstrip_state();
     update_animation_state();
 }
 
@@ -592,6 +595,7 @@ static void callback_set_animation_all_mode(void* user_ctx, char* content, size_
     }
 
     save_config();
+    update_ledstrip_state();
     update_animation_state();
 }
 
