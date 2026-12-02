@@ -54,7 +54,7 @@ typedef struct {
 
     bool global_animation_enabled;
 
-    uint16_t animation_timer_period;
+    uint16_t animation_speed;
 } config_t;
 
 extern config_t currentConfig;

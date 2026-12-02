@@ -22,7 +22,7 @@ static const config_t defaultConfig = {
     .en_fan_time = 10,
     .dis_fan_time = 30,
 
-    .animation_timer_period = 501,
+    .animation_speed = 500,
 
     .primary_color = {0, 60, 0}
 };
@@ -424,22 +424,13 @@ static void animation_callback(TimerHandle_t timer) {
 
 static TimerHandle_t animationTimer;
 static bool animationTimerExists = false;
-static TickType_t animationTimerPeriod;
 
 static void update_animation_state() {
     if (currentConfig.global_animation_enabled) {
-        if (animationTimerExists) {
-            TickType_t newPeriod = pdMS_TO_TICKS(currentConfig.animation_timer_period);
-            if (newPeriod != animationTimerPeriod) {
-                animationTimerPeriod = newPeriod;
-                xTimerChangePeriod(animationTimer, animationTimerPeriod, FREERTOS_BLOCKTIME);
-            }
-        } else {
-            animationTimerPeriod = pdMS_TO_TICKS(currentConfig.animation_timer_period);
-
+        if (!animationTimerExists) {
             animationTimer = xTimerCreate(
                 NULL,
-                animationTimerPeriod,
+                pdMS_TO_TICKS(ANIMATION_TIMER_PERIOD),
                 pdTRUE,
                 NULL,
                 animation_callback
@@ -567,7 +558,7 @@ static void callback_set_animation_speed(void* user_ctx, char* content, size_t l
     int speed = atoi_with_limit(content, len);
     ESP_LOGI(TAG, "set animation speed: %i", speed);
     
-    currentConfig.animation_timer_period = 1001 - speed;
+    currentConfig.animation_speed = speed;
     update_animation_state();
 }
 
@@ -575,13 +566,13 @@ static void callback_set_animation_speed_and_save(void* user_ctx, char* content,
     int speed = atoi_with_limit(content, len);
     ESP_LOGI(TAG, "set animation speed and save: %i", speed);
     
-    currentConfig.animation_timer_period = 1001 - speed;
+    currentConfig.animation_speed = speed;
     save_config();
     update_animation_state();
 }
 
 static void* callback_get_animation_speed(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    int speed = 1001 - currentConfig.animation_timer_period;
+    int speed = currentConfig.animation_speed;
     ESP_LOGI(TAG, "get animation speed: %i", speed);
 
     char* ret = malloc(17);

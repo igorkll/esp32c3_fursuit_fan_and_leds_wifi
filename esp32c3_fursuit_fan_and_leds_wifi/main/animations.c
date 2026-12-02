@@ -5,7 +5,7 @@
 static _Atomic uint64_t tick = 0;
 
 void animation_tick() {
-    atomic_fetch_add_explicit(&tick, 1, memory_order_relaxed);
+    atomic_fetch_add_explicit(&tick, 3, memory_order_relaxed);
 }
 
 static uint64_t get_animation_tick() {
