@@ -1451,7 +1451,14 @@
         const animation_scroll_container = document.getElementById("animation_scroll_container");
 
         let animation_elements = [];
-        let animations_count = 0;
+
+        const animation_list = [
+            "Qe",
+            "A",
+            "SD",
+            "EE",
+            "GG"
+        ];
 
         const alloc_animation_element = (idx, enabled, mode) => {
             const send_data = () => {
@@ -1483,10 +1490,9 @@
             });
             separate_element.appendChild(enabled_checkbox);
 
-            const selectedMode = document.createElement("input");
+            const selectedMode = document.createElement("select");
             selectedMode.classList.add("numinput");
             selectedMode.type = 'number';
-            selectedMode.value = mode;
             selectedMode.addEventListener("change", (event) => {
                 if (!enable_animation.checked) {
                     enable_animation.checked = true;
@@ -1498,12 +1504,21 @@
                 mode = Math.floor(Number(selectedMode.value));
                 if (mode < 0) {
                     mode = 0;
-                } else if (mode > animations_count) {
-                    mode = animations_count;
+                } else if (mode > animation_list.length) {
+                    mode = animation_list.length;
                 }
                 selectedMode.value = mode;
                 send_data();
             });
+
+            let currentOption = 0;
+            animation_list.forEach(name => {
+                const option = document.createElement("option");
+                option.value = currentOption;
+                option.textContent = name;
+                currentOption = currentOption + 1;
+            });
+
             separate_element.appendChild(selectedMode);
 
             animation_scroll_container.appendChild(separate_element);
@@ -1519,10 +1534,8 @@
 
         const alloc_animation_elements = (bytes) => {
             let count = bytes[0];
-            animations_count = bytes[1];
             for (let i = 0; i < count; i++) {
-                let startColorIdx = 2 + count + i;
-                alloc_animation_element(i, bytes[2 + i] > 0, bytes[startColorIdx]);
+                alloc_animation_element(i, bytes[1 + i] > 0, bytes[1 + count + i]);
             }
         };
 
