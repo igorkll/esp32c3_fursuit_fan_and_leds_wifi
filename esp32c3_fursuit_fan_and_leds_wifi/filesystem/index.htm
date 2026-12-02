@@ -582,6 +582,15 @@
             outline: 2px solid #ff3131;
         }
 
+        .switch-red:checked {
+            background: #c15151;
+            outline: 2px solid #ff0000;
+        }
+
+        .switch-red:checked::before {
+            outline: 2px solid #ff3131;
+        }
+
         .fan-switch {
             appearance: none;
 
@@ -755,9 +764,7 @@
                 <div class="filler-line maincontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="enable-animation" class="enable-switch">
-            </div>
+            <input type="checkbox" id="enable-animation" class="enable-switch">
         </div>
 
         <div class="scroll-container" id="animation_scroll_container">
@@ -770,6 +777,10 @@
                 <div class="slider-text" id="speed_text"></div>
             </div>
             <button id="speed_reset" class="button restart-icon"></button>
+        </div>
+
+        <div class="container maincontainer">
+            <input type="checkbox" id="all-animation-leds-en" class="enable-switch switch-red">
         </div>
 
         <div class="big-button" id="reset_anim_settings">
@@ -792,9 +803,7 @@
                 <div class="filler-line maincontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="enable-separate" class="enable-switch">
-            </div>
+            <input type="checkbox" id="enable-separate" class="enable-switch">
         </div>
 
         <div class="scroll-container" id="separate_scroll_container">
@@ -822,9 +831,7 @@
                 <div class="filler-line maincontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="change_name" class="enable-switch">
-            </div>
+            <input type="checkbox" id="change_name" class="enable-switch">
         </div>
 
         <input type="text" class="big-input" placeholder="New name" id="new_wifi_ssid"></input>
@@ -838,9 +845,7 @@
                 <div class="filler-line maincontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="change_password" class="enable-switch">
-            </div>
+            <input type="checkbox" id="change_password" class="enable-switch">
         </div>
 
         <input type="password" class="big-input" placeholder="New password" id="new_wifi_passwd1"></input>
@@ -882,9 +887,7 @@
                 <div class="filler-line maincontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="enable-switch" class="enable-switch">
-            </div>
+            <input type="checkbox" id="enable-switch" class="enable-switch">
         </div>
 
         <div class="container">
@@ -926,9 +929,7 @@
                 <div class="filler-line bluecontainer-filler-line"></div>
             </div>
 
-            <div class="enable-switch-container">
-                <input type="checkbox" id="fan-switch" class="fan-switch">
-            </div>
+            <input type="checkbox" id="fan-switch" class="fan-switch">
         </div>
 
         <div class="container">
