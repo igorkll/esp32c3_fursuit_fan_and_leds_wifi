@@ -293,6 +293,13 @@
             align-items: center;
         }
 
+        .dynsize-title {
+            text-align: start;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
         .constsize-title {
             text-align: start;
             display: flex;
@@ -319,6 +326,10 @@
 
         .selecter {
             all: unset;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+
             text-align: center;
             color: #333333;
             background-color: rgb(212, 212, 212);
@@ -386,6 +397,10 @@
 
         .colorpicker {
             all: unset;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+
             cursor: pointer;
             width: 50px;
             height: 25px;
@@ -398,6 +413,25 @@
         .colorpicker::-webkit-color-swatch {
             border: 2px solid #ffffff;
             border-radius: 8px;
+        }
+
+        .numinput {
+            all: unset;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+
+            cursor: pointer;
+            width: 50px;
+            height: 25px;
+
+            text-align: center;
+
+            outline: 2px solid #ffffff;
+            border-radius: 8px;
+            background-color: #444444;
+
+            font-size: 15px;
         }
 
         .switch {
@@ -695,7 +729,7 @@
         <div class="container maincontainer">
             <div class="hcontainer">
                 <button class="back-to back-to-main"></button>
-                <div class="constsize-title">Animation colors</div>
+                <div class="dynsize-title">Animation</div>
             </div>
 
             <div class="filler">
@@ -719,7 +753,7 @@
         <div class="container maincontainer">
             <div class="hcontainer">
                 <button class="back-to back-to-main"></button>
-                <div class="constsize-title">Separate colors</div>
+                <div class="dynsize-title">Separate colors</div>
             </div>
 
             <div class="filler">
@@ -743,7 +777,7 @@
         <div class="container maincontainer">
             <div class="hcontainer">
                 <button class="back-to back-to-device-setup"></button>
-                <div class="constsize-wide-title">Wifi setup</div>
+                <div class="dynsize-title">Wifi setup</div>
             </div>
         </div>
 
@@ -790,7 +824,7 @@
             <div class="hcontainer">
                 <button class="back-to back-to-main"></button>
 
-                <div class="constsize-wide-title">Device settings</div>
+                <div class="dynsize-title">Device settings</div>
             </div>
         </div>
 
@@ -1413,6 +1447,7 @@
         const animation_scroll_container = document.getElementById("animation_scroll_container");
 
         let animation_elements = [];
+        let animations_count = 0;
 
         const alloc_animation_element = (idx, enabled, mode) => {
             const send_data = () => {
@@ -1473,9 +1508,10 @@
 
         const alloc_animation_elements = (bytes) => {
             let count = bytes[0];
+            animations_count = bytes[1];
             for (let i = 0; i < count; i++) {
-                let startColorIdx = 1 + count + i;
-                alloc_animation_element(i, bytes[1 + i] > 0, bytes[startColorIdx]);
+                let startColorIdx = 2 + count + i;
+                alloc_animation_element(i, bytes[2 + i] > 0, bytes[startColorIdx]);
             }
         };
 
