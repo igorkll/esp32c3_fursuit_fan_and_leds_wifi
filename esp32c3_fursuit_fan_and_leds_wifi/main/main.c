@@ -410,17 +410,17 @@ static void* callback_get_separate_enabled(void* user_ctx, char* content, size_t
 }
 
 static void callback_set_animation_enabled(void* user_ctx, char* content, size_t len) {
-    currentConfig.animation_enabled = content[0];
-    ESP_LOGI(TAG, "set animation enabled: %i", currentConfig.animation_enabled);
+    currentConfig.global_animation_enabled = content[0];
+    ESP_LOGI(TAG, "set animation enabled: %i", currentConfig.global_animation_enabled);
     save_config();
     update_ledstrip_state();
 }
 
 static void* callback_get_animation_enabled(void* user_ctx, char* content, size_t len, size_t* retsize) {
-    ESP_LOGI(TAG, "get animation enabled: %i", currentConfig.animation_enabled);
+    ESP_LOGI(TAG, "get animation enabled: %i", currentConfig.global_animation_enabled);
     *retsize = 1;
     uint8_t* ret = malloc(1);
-    ret[0] = currentConfig.animation_enabled;
+    ret[0] = currentConfig.global_animation_enabled;
     return ret;
 }
 
@@ -480,7 +480,7 @@ static void callback_reset_animation_all(void* user_ctx, char* content, size_t l
     update_ledstrip_state();
 }
 
-static void callback_set_animation_color(void* user_ctx, char* content, size_t len) {
+static void callback_set_animation_mode(void* user_ctx, char* content, size_t len) {
     size_t idx = content[0];
     bool en = content[1];
     uint8_t mode = content[2];
