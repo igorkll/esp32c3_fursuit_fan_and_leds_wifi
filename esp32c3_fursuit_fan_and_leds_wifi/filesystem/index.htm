@@ -1512,6 +1512,7 @@
         speed_slider.max = 1000;
         bindSlider(speed_slider, 'speed_reset', 'speed_text', 500, sliderFormatString, "set_animation_speed", false);
 
+        const anim_global_control = document.getElementById("anim-global-control");
         const all_animation_leds_en = document.getElementById("all-animation-leds-en");
 
         const update_global_anim_control = () => {
@@ -1523,6 +1524,18 @@
                 }
             }
             all_animation_leds_en.checked = global_enable;
+
+            anim_global_control.querySelectorAll("select").forEach(el => {
+                el.remove();
+            });
+
+            const selectedMode = document.createElement("select");
+            selectedMode.classList.add("round-select");
+            selectedMode.classList.add("round-select-big");
+            selectedMode.addEventListener("change", (event) => {
+                
+            });
+            anim_global_control.prepend(selectedMode);
         };
 
         const alloc_animation_element = (idx, enabled, mode) => {
@@ -1558,7 +1571,6 @@
 
             const selectedMode = document.createElement("select");
             selectedMode.classList.add("round-select");
-            selectedMode.type = 'number';
             selectedMode.addEventListener("change", (event) => {
                 if (!enable_animation.checked) {
                     enable_animation.checked = true;
