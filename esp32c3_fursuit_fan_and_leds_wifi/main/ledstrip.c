@@ -4,6 +4,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <esp_log.h>
+#include "color.h"
 
 static size_t led_count = 0;
 static size_t buffer_size = 0;
@@ -53,11 +54,15 @@ void ledstrip_setLight(uint8_t light) {
 
 void ledstrip_clear(uint8_t r, uint8_t g, uint8_t b) {
     for (size_t i = 0; i < led_count; i++) {
-        ledstrip_set(i, r, g, b);
+        ledstrip_setRGB(i, r, g, b);
     }
 }
 
-void ledstrip_set(size_t i, uint8_t r, uint8_t g, uint8_t b) {
+void ledstrip_set(size_t i, uint32_t color) {
+    ledstrip_setRGB(i, color_getRed(color), color_getGreen(color), color_getBlue(color));
+}
+
+void ledstrip_setRGB(size_t i, uint8_t r, uint8_t g, uint8_t b) {
     if (LED_REVERSE) {
         i = led_count - i - 1;
     }
@@ -104,6 +109,10 @@ void ledstrip_set(size_t i, uint8_t r, uint8_t g, uint8_t b) {
     ledstrip_data[i * 3 + 0] = (v0 * currentLight) / 255;
     ledstrip_data[i * 3 + 1] = (v1 * currentLight) / 255;
     ledstrip_data[i * 3 + 2] = (v2 * currentLight) / 255;
+}
+
+void ledstrip_setHSV(size_t i, uint8_t h, uint8_t s, uint8_t v) {
+    ledstrip_set(i, color_hsv(h, s, v));
 }
 
 void ledstrip_flush() {
