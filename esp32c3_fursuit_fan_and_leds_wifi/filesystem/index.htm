@@ -1718,7 +1718,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            let fetchCounter = 11;
+            let fetchCounter = 12;
             const fetchEnd = () => {
                 fetchCounter = fetchCounter - 1;
                 if (fetchCounter <= 0) {
@@ -1785,8 +1785,14 @@
                 fetchEnd();
             });
 
-            fetchCallbackBinary("get_animation_speed", data => {
-                speed_slider.value = parseInt(data);
+            fetchCallbackBinary("get_animation_all", data => {
+                const bytes = new Uint8Array(data);
+                alloc_animation_elements(bytes);
+                fetchEnd();
+            });
+
+            fetchCallback("get_animation_speed", data => {
+                speed_slider._setValue(parseInt(data));
                 fetchEnd();
             });
         });

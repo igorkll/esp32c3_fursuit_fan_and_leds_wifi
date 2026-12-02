@@ -20,7 +20,11 @@ static const config_t defaultConfig = {
     .separate_colors_enabled = true,
 
     .en_fan_time = 10,
-    .dis_fan_time = 30
+    .dis_fan_time = 30,
+
+    .animation_timer_period = 501,
+
+    .primary_color = {0, 60, 0}
 };
 
 static void wait(float milliseconds) {
@@ -415,6 +419,7 @@ static void* callback_get_separate_enabled(void* user_ctx, char* content, size_t
 
 static void animation_callback(TimerHandle_t timer) {
     animation_tick();
+    update_ledstrip_state();
 }
 
 static TimerHandle_t animationTimer;
@@ -561,6 +566,14 @@ static void* callback_get_animation_all(void* user_ctx, char* content, size_t le
 static void callback_set_animation_speed(void* user_ctx, char* content, size_t len) {
     int speed = atoi_with_limit(content, len);
     ESP_LOGI(TAG, "set animation speed: %i", speed);
+    
+    currentConfig.animation_timer_period = 1001 - speed;
+    update_animation_state();
+}
+
+static void callback_set_animation_speed_and_save(void* user_ctx, char* content, size_t len) {
+    int speed = atoi_with_limit(content, len);
+    ESP_LOGI(TAG, "set animation speed and save: %i", speed);
     
     currentConfig.animation_timer_period = 1001 - speed;
     save_config();
@@ -718,6 +731,7 @@ void app_main() {
     wifi_attachCallback_get("/get_ssid", callback_get_ssid, NULL);
 
     wifi_attachCallback_post("/set_animation_speed", callback_set_animation_speed, NULL);
+    wifi_attachCallback_post("/set_animation_speed_and_save", callback_set_animation_speed_and_save, NULL);
     wifi_attachCallback_get("/get_animation_speed", callback_get_animation_speed, NULL);
 
     while (true) {
