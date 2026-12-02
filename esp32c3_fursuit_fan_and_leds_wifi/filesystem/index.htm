@@ -1557,6 +1557,7 @@
         };
 
         all_animation_leds_en.addEventListener("change", (event) => {
+            if (all_animation_leds_en.checked) en_animation_global_switch();
             for (const [i, separate_element] of animation_elements.entries())
                 separate_element[0].enabled_checkbox.checked = all_animation_leds_en.checked;
         });
@@ -1586,13 +1587,13 @@
             const selectedMode = document.createElement("select");
             selectedMode.classList.add("round-select");
             selectedMode.classList.add("round-select-big");
-            selectedMode.selectedIndex = mostFrequent(allEnabledModes);
             selectedMode.addEventListener("change", (event) => {
                 for (const [i, separate_element] of animation_elements.entries())
                     separate_element[0].selectedMode.selectedIndex = selectedMode.selectedIndex;
             });
             anim_global_control.prepend(selectedMode);
             add_options(selectedMode);
+            selectedMode.selectedIndex = mostFrequent(allEnabledModes);
         };
 
         const alloc_animation_element = (idx, enabled, mode) => {
