@@ -465,14 +465,13 @@ static void update_animation_state() {
         );
     }
 
+    BaseType_t r;
     if (currentConfig.global_animation_enabled) {
-        if (xTimerIsTimerActive(animationTimer) == pdFALSE) {
-            xTimerStart(animationTimer, FREERTOS_BLOCKTIME);
-        }
+        r = xTimerStart(animationTimer, FREERTOS_BLOCKTIME);
+        if (r != pdPASS) ESP_LOGE(TAG, "xTimerStart failed: %i", (int)r);
     } else {
-        if (xTimerIsTimerActive(animationTimer) == pdTRUE) {
-            xTimerStop(animationTimer, FREERTOS_BLOCKTIME);
-        }
+        r = xTimerStop(animationTimer, FREERTOS_BLOCKTIME);
+        if (r != pdPASS) ESP_LOGE(TAG, "xTimerStop failed: %i", (int)r);
     }
 }
 
