@@ -441,7 +441,7 @@
             -webkit-tap-highlight-color: transparent;
 
             cursor: pointer;
-            width: 160px;
+            width: 140px;
             height: 25px;
 
             text-align: center;
@@ -450,17 +450,17 @@
             border-radius: 8px;
             background-color: #444444;
 
-            font-size: 15px;
+            font-size: 12px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .round-select-big {
             flex: 1;
             height: 50px;
             border-radius: 999px;
-
-            display: flex;
-            justify-content: center;
-            align-items: center;
 
             font-size: 16px;
         }
@@ -1558,18 +1558,35 @@
         const animation_scroll_container = document.getElementById("animation_scroll_container");
 
         let animation_elements = [];
+        
         const animation_list = [
             "Rainbow",
-            "Breathing",
             "Rainbow Wave",
-            "Twinkling Stars",
+            "Breathing",
+            "Color Wipe",
+            "Comet",
+            "Scanner",
+            "Twinkle Stars",
             "Christmas Lights",
             "Snowfall",
             "Fire",
-            "Running Comet",
+            "Ocean",
+            "Aurora",
+            "Meteor Rain",
+            "Color Waves",
+            "Theater Chase",
             "Police Lights",
-            "Strobe"
+            "Strobe",
+            "Pulse",
+            "Sparkle",
+            "Sunset",
+            "Dual Color Chase",
+            "Candy Cane",
+            "Lightning",
+            "Lava",
+            "Confetti"
         ];
+
 
         const en_animation_global_switch = () => {
             if (!enable_animation.checked) {
