@@ -7,6 +7,8 @@
 
 static _Atomic uint64_t tick = 0;
 
+#define PI2 6.28318530718f
+
 void animation_tick() {
     atomic_fetch_add_explicit(
         &tick,
@@ -19,10 +21,32 @@ static uint64_t get_animation_tick() {
     return atomic_load_explicit(&tick, memory_order_relaxed);
 }
 
-// Common helpers
+// Normalized time:
+// speed = 500 -> 1 time unit per animation_tick() call.
+
+static float get_animation_time() {
+    return (float)((double)get_animation_tick() / 500.0);
+}
+
+// Normalized scale:
+// scale = 1000 -> 1.0
+// scale = 200  -> 0.2
+// scale = 4000 -> 4.0
+
+static float get_scale_factor() {
+    float scale = (float)currentConfig.animation_scale;
+
+    if (scale < 200.0f)
+        scale = 200.0f;
+
+    if (scale > 4000.0f)
+        scale = 4000.0f;
+
+    return scale / 1000.0f;
+}
 
 static float get_pos(size_t index) {
-    return index * ((float)currentConfig.animation_scale / 100.0f);
+    return (float)index * get_scale_factor();
 }
 
 static float wave(float x) {
@@ -30,40 +54,49 @@ static float wave(float x) {
 }
 
 static uint8_t hue(float value) {
-    int v = (int)value % 256;
-    return (uint8_t)(v < 0 ? v + 256 : v);
+    float v = fmodf(value, 256.0f);
+
+    if (v < 0.0f)
+        v += 256.0f;
+
+    return (uint8_t)v;
 }
 
 static uint32_t hash32(uint32_t x) {
     x ^= x >> 16;
-    x *= 0x7feb352d;
+    x *= 0x7feb352du;
     x ^= x >> 15;
-    x *= 0x846ca68b;
+    x *= 0x846ca68bu;
     x ^= x >> 16;
     return x;
 }
 
-// 0. Rainbow
-static void animation_0(size_t index) {
-    int scaledIndex = index *
-        ((float)currentConfig.animation_scale / 1000.0f) * 10;
+static float hash01(uint32_t x) {
+    return (hash32(x) & 0x00FFFFFFu) / 16777215.0f;
+}
 
-    int val = (scaledIndex + (get_animation_tick() / 200)) % 256;
+// 0. Rainbow
+
+static void animation_0(size_t index) {
+    float pos = get_pos(index);
+    float t = get_animation_time();
 
     ledstrip_setHSV(
         index,
-        val % 256,
+        hue(pos * 10.0f + t * 2.5f),
         255,
         currentConfig.animation_light
     );
 }
 
-// 1. Color breathing
+// 1. Breathing
+
 static void animation_1(size_t index) {
     float pos = get_pos(index);
-    float t = get_animation_tick() / 1000.0f;
+    float t = get_animation_time();
 
-    float brightness = 0.15f + wave(t + pos * 0.15f) * 0.85f;
+    float brightness = 0.12f +
+        wave(t * 0.045f + pos * 0.035f) * 0.88f;
 
     ledstrip_setHSV(
         index,
@@ -73,142 +106,119 @@ static void animation_1(size_t index) {
     );
 }
 
-// 2. Rainbow wave
+// 2. Rainbow Wave
+
 static void animation_2(size_t index) {
     float pos = get_pos(index);
-    float t = get_animation_tick() / 300.0f;
+    float t = get_animation_time();
 
-    float h = pos * 8.0f + t * 3.0f;
-    float brightness = 0.5f + wave(pos * 0.2f - t * 0.1f) * 0.5f;
+    float brightness = 0.45f +
+        wave(pos * 0.20f - t * 0.045f) * 0.55f;
 
     ledstrip_setHSV(
         index,
-        hue(h),
+        hue(pos * 10.0f + t * 2.5f),
         255,
         currentConfig.animation_light * brightness
     );
 }
 
-// 3. Twinkling stars
-static void animation_3(size_t index) {
-    uint64_t t = get_animation_tick() / 100;
+// 3. Twinkling Stars
 
-    uint32_t seed = hash32(
-        (uint32_t)index * 73856093u +
-        (uint32_t)(t / 10) * 19349663u
+static void animation_3(size_t index) {
+    float pos = get_pos(index);
+    float t = get_animation_time();
+
+    float seed = hash01((uint32_t)index * 73856093u) * PI2;
+
+    float sparkle = powf(
+        wave(t * 0.18f + pos * 0.07f + seed),
+        12.0f
     );
 
-    float brightness = 0.05f + (seed % 1000) / 1000.0f;
+    float brightness = 0.03f + sparkle * 0.97f;
 
     ledstrip_setHSV(
         index,
         160,
-        40,
+        80,
         currentConfig.animation_light * brightness
     );
 }
 
-// 4. Christmas lights
-static void animation_4(size_t index) {
-    uint64_t t = get_animation_tick() / 500;
-    size_t pos = (size_t)(get_pos(index));
+// 4. Christmas Lights
 
-    uint32_t seed = hash32((uint32_t)index * 92821u);
+static void animation_4(size_t index) {
+    float pos = get_pos(index);
+    float t = get_animation_time();
+
+    int block = (int)(pos / 3.0f);
 
     uint8_t color;
 
-    switch ((pos + t / 2) % 3) {
-        case 0: color = 0; break;    // Red
-        case 1: color = 85; break;   // Green
-        default: color = 42; break; // Yellow
+    switch (block % 3) {
+        case 0: color = 0;  break; // Red
+        case 1: color = 85; break; // Green
+        default: color = 42; break; // Gold
     }
 
-    float brightness = 0.8f;
+    float seed = hash01((uint32_t)index * 92821u) * PI2;
 
-    // Occasional white sparkle
-    if ((seed % 13) == (t % 13)) {
-        color = 0;
+    float sparkle = wave(t * 0.20f + block * 1.7f + seed);
+
+    float brightness = 0.6f + sparkle * 0.4f;
+    uint8_t saturation = 255;
+
+    // White sparkle
+    if (sparkle > 0.985f) {
+        saturation = 0;
         brightness = 1.0f;
     }
 
     ledstrip_setHSV(
         index,
         color,
-        brightness == 1.0f ? 0 : 255,
+        saturation,
         currentConfig.animation_light * brightness
     );
 }
 
 // 5. Snowfall
+
 static void animation_5(size_t index) {
     float pos = get_pos(index);
-    float t = get_animation_tick() / 400.0f;
+    float t = get_animation_time();
 
-    uint32_t seed = hash32((uint32_t)index * 1234567u);
+    float seed = hash01((uint32_t)index * 1234567u) * PI2;
 
-    float brightness = wave(
-        t - pos * 0.3f + (seed % 100) * 0.1f
+    float snow = powf(
+        wave(t * 0.07f - pos * 0.25f + seed),
+        16.0f
     );
 
-    brightness = brightness * brightness * brightness;
+    float brightness = 0.015f + snow * 0.985f;
 
     ledstrip_setHSV(
         index,
         150,
-        30,
-        currentConfig.animation_light * (0.05f + brightness)
+        35,
+        currentConfig.animation_light * brightness
     );
 }
 
 // 6. Fire
+
 static void animation_6(size_t index) {
-    uint64_t t = get_animation_tick() / 100;
-
-    uint32_t seed = hash32(
-        (uint32_t)index * 92821u +
-        (uint32_t)t * 68917u
-    );
-
-    float flicker = (seed % 1000) / 1000.0f;
     float pos = get_pos(index);
+    float t = get_animation_time();
 
-    float brightness = 0.3f + flicker * 0.7f;
+    float flicker =
+        0.5f +
+        0.25f * sinf(t * 0.65f + pos * 1.7f) +
+        0.25f * sinf(t * 1.13f + pos * 0.63f + 2.1f);
 
-    ledstrip_setHSV(
-        index,
-        hue(5.0f + flicker * 25.0f + pos * 2.0f),
-        255,
-        currentConfig.animation_light * brightness
-    );
-}
-
-// 7. Running comet
-static void animation_7(size_t index) {
-    float pos = get_pos(index);
-    float t = get_animation_tick() / 200.0f;
-
-    float phase = fmodf(pos - t, 30.0f);
-
-    if (phase < 0)
-        phase += 30.0f;
-
-    float brightness = expf(-phase * 0.3f);
-
-    ledstrip_setHSV(
-        index,
-        140,
-        255,
-        currentConfig.animation_light * brightness
-    );
-}
-
-// 8. Police lights
-static void animation_8(size_t index) {
-    uint64_t t = get_animation_tick() / 100;
-
-    uint8_t color = ((t / 4) % 2) ? 0 : 170;
-
-    float brightness = ((t % 4) < 2) ? 1.0f : 0.05f;
+    float brightness = 0.25f + flicker * 0.75f;
+    uint8_t color = hue(5.0f + flicker * 32.0f);
 
     ledstrip_setHSV(
         index,
@@ -218,11 +228,75 @@ static void animation_8(size_t index) {
     );
 }
 
-// 9. Strobe
-static void animation_9(size_t index) {
-    uint64_t t = get_animation_tick() / 100;
+// 7. Running Comet
 
-    float brightness = (t % 10 < 5) ? 1.0f : 0.0f;
+static void animation_7(size_t index) {
+    float scale = get_scale_factor();
+    float pos = (float)index * scale;
+    float t = get_animation_time();
+
+    float length = (float)currentConfig.led_count * scale;
+
+    if (length <= 0.0f)
+        return;
+
+    float head = fmodf(t * 0.8f, length);
+
+    float distance = head - pos;
+
+    if (distance < 0.0f)
+        distance += length;
+
+    float brightness = 0.02f +
+        0.98f * expf(-distance * 0.8f);
+
+    ledstrip_setHSV(
+        index,
+        145,
+        255,
+        currentConfig.animation_light * brightness
+    );
+}
+
+// 8. Police Lights
+
+static void animation_8(size_t index) {
+    float pos = get_pos(index);
+    float t = get_animation_time();
+
+    int block = (int)(pos / 4.0f);
+
+    float phase = fmodf(
+        t * 0.12f + (block % 2) * 0.5f,
+        1.0f
+    );
+
+    bool on =
+        phase < 0.16f ||
+        (phase >= 0.28f && phase < 0.44f);
+
+    uint8_t color = (block % 2) ? 170 : 0;
+
+    ledstrip_setHSV(
+        index,
+        color,
+        255,
+        currentConfig.animation_light * (on ? 1.0f : 0.02f)
+    );
+}
+
+// 9. Strobe
+
+static void animation_9(size_t index) {
+    float pos = get_pos(index);
+    float t = get_animation_time();
+
+    float phase = fmodf(
+        t * 0.08f + pos * 0.04f,
+        1.0f
+    );
+
+    float brightness = (phase < 0.12f) ? 1.0f : 0.0f;
 
     ledstrip_setHSV(
         index,
