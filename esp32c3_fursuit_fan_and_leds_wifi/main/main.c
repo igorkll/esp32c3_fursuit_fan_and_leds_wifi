@@ -10,7 +10,7 @@ static const char* TAG = "esp32c3_fursuit_fan_and_leds_wifi";
 config_t currentConfig;
 static nvs_handle_t nvs;
 
-static const char* config_path = "/storage/config";
+static const char* config_path = "/data/config";
 
 static const config_t defaultConfig = {
     .led_count = DEFAULT_LED_COUNT,
