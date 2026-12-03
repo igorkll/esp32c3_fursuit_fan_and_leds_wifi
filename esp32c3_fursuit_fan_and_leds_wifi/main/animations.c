@@ -16,6 +16,14 @@ static _Atomic uint64_t tick = 0;
 // Common
 // --------------------------------------------------
 
+size_t process_led_index(size_t index) {
+    if (currentConfig.animation_reverse) {
+        return currentConfig.led_count - 1 - index;
+    }
+
+    return index;
+}
+
 void animation_tick(void) {
     atomic_fetch_add_explicit(
         &tick,
@@ -93,7 +101,7 @@ static void set_led(
     float value = (float)currentConfig.animation_light * brightness;
 
     ledstrip_setHSV(
-        index,
+        process_led_index(index),
         to_hue(hue),
         to_u8(saturation),
         to_u8(value)

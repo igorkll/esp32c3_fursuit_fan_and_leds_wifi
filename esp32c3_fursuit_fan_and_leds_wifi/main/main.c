@@ -726,6 +726,39 @@ static void* callback_get_animation_light(void* user_ctx, char* content, size_t 
     return ret;
 }
 
+
+
+
+
+
+
+
+
+
+
+static void callback_set_animation_reverse(void* user_ctx, char* content, size_t len) {
+    bool reverse = content[0];
+    ESP_LOGI(TAG, "set animation reverse: %i", (int)reverse);
+    
+    xSemaphoreTake(update_ledstrip_mutex, portMAX_DELAY);
+    currentConfig.animation_reverse = reverse;
+    save_config();
+    update_ledstrip_state();
+    xSemaphoreGive(update_ledstrip_mutex);
+    update_animation_state();
+}
+
+static void* callback_get_animation_reverse(void* user_ctx, char* content, size_t len, size_t* retsize) {
+    bool reverse = currentConfig.animation_reverse;
+    ESP_LOGI(TAG, "get animation reverse: %i", (int)reverse);
+
+    char* ret = malloc(1);
+    ret[0] = reverse;
+    *retsize = 1;
+    return ret;
+}
+
+
 // ---------------------------------- wifi control
 
 static bool apply_wifi_changes = false;
@@ -892,6 +925,9 @@ void app_main() {
     wifi_attachCallback_post("/set_animation_light", callback_set_animation_light, NULL);
     wifi_attachCallback_post("/set_animation_light_and_save", callback_set_animation_light_and_save, NULL);
     wifi_attachCallback_get_binary("/get_animation_light", callback_get_animation_light, NULL);
+
+    wifi_attachCallback_post("/set_animation_reverse", callback_set_animation_reverse, NULL);
+    wifi_attachCallback_get_binary("/get_animation_reverse", callback_get_animation_reverse, NULL);
 
     while (true) {
         service_buttons_check();
